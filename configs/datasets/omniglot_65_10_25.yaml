@@ -1,0 +1,5 @@
+dataset:
+  name: omniglot_65_10_25
+  root: data/omniglot
+  counts: [1055, 162, 406]
+  split_seed: 1729

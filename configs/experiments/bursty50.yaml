@@ -1,0 +1,31 @@
+extends:
+  - ../datasets/omniglot_65_10_25.yaml
+  - ../models/gpt_3l_64d.yaml
+  - ../optimizers/adamw.yaml
+experiment: bursty50
+seeds:
+  initialization: 0
+  data: 0
+  evaluation: 31415
+  test: 92653
+training:
+  max_steps: 100000
+  batch_size: 32
+  accumulation_steps: 1
+  p_bursty: 0.5
+  nonbursty: iid
+  warmup_steps: 4000
+  schedule: inverse_sqrt
+  gradient_clip_norm: 0.25
+  precision: fp32
+  device: cpu
+  threads: 2
+  deterministic: true
+  log_every: 100
+  eval_every: 2000
+  checkpoint_every: 10000
+  checkpoint_early: [0, 1000, 2000, 5000]
+evaluation:
+  episodes: 1024
+  batch_size: 32
+output_root: runs

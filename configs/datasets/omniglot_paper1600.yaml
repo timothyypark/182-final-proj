@@ -1,0 +1,5 @@
+dataset:
+  name: omniglot_paper1600
+  root: data/omniglot
+  counts: [1600, 0, 23]
+  split_seed: 1729

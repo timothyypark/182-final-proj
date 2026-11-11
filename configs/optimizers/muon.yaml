@@ -1,0 +1,4 @@
+extends: [adamw.yaml]
+optimizer:
+  name: muon
+  lr: 0.02

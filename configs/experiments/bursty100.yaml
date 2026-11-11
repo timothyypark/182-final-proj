@@ -1,0 +1,4 @@
+extends: [bursty50.yaml]
+experiment: bursty100
+training:
+  p_bursty: 1.0

@@ -1,0 +1,15 @@
+extends: [bursty50.yaml]
+experiment: verification
+training:
+  max_steps: 1000
+  batch_size: 2
+  warmup_steps: 10
+  threads: 1
+  log_every: 100
+  eval_every: 500
+  checkpoint_every: 500
+  checkpoint_early: [0, 100]
+evaluation:
+  episodes: 16
+  batch_size: 2
+output_root: runs/verification

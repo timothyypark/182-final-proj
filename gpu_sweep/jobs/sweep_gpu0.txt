@@ -1,0 +1,7 @@
+adamw_lr1e-3 --opt adamw --lr 1e-3
+sgd_lr1e-1 --opt sgd --lr 1e-1
+muon_lr1e-2 --opt muon --lr 1e-2
+adamw_lr3e-4 --opt adamw --lr 3e-4
+sgd_lr1e-2 --opt sgd --lr 1e-2
+muon_lr1e-1 --opt muon --lr 1e-1
+adamw_lr1e-4 --opt adamw --lr 1e-4

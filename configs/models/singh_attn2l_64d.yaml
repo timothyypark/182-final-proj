@@ -1,0 +1,7 @@
+model:
+  style: singh
+  layers: 2
+  width: 64
+  heads: 8
+  max_positions: 32
+  dropout: 0.0

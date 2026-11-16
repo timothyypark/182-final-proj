@@ -74,7 +74,7 @@ dominated by kernel-launch overhead. Rough guess: 30–60 min per 600k-step run,
 |---|---|
 | 8× class augmentation | In progress (separate workstream) |
 | Exact spec extraction from Singh et al. | Done (see Reference spec) |
-| Frozen-encoder embeddings, 2-pair sequences, attention-only model, evaluators, long-run checkpointing | Not started; begins once the spec is confirmed |
+| Frozen-encoder embeddings, 2-pair sequences, attention-only model, evaluators, long-run checkpointing | Implemented (`icl_dynamics`, `style: singh`) |
 | LR sweep, seed runs, plots | Not started |
 
 ## Reference spec (Singh et al. paper + released code)
@@ -119,17 +119,23 @@ Source: paper ([arXiv v2](https://arxiv.org/html/2503.05631v2)) and the authors'
   - MLPs give transience followed by resurgence.
   - Forcing the context exemplar to be the query image makes ICL persist.
 
-## Decisions needed
+## Decisions (final, 2026-11-16)
 
-1. **Augmentation class layout:** clean (character × transform) classes as in Chan et al., or the released code's
-   grouping. Proposed: clean, recorded as a deliberate deviation.
-2. **Training length:** 20M sequences (625k steps; matches most figures) or 64M (2M steps; matches their sweep).
-3. **ICL evaluator:** Singh's version (training classes relabelled to {0, 1}) and/or held-out classes as in the first
-   run. Proposed: report both.
-4. **Non-Adam optimizers:** Muon applies to qkv and output projections only; embeddings, unembedding, LN and positions
-   use Adam (lr 1e-5) as the fixed control optimizer. SGD momentum and Muon settings come from our sweep.
-5. **50% bursty with 2 pairs:** non-bursty = both context classes differ from the query class
-   (the same construction as the IWL evaluator).
+1. **Augmentation:** clean (character × transform) classes on the existing 1055/162/406 base split
+   (`omniglot_65_10_25_aug8`): 8,440 train / 1,296 val / 3,248 test virtual classes, distinct base characters within
+   an episode. Deviations from Singh: fewer training classes (8,440 vs 12,800) in exchange for held-out classes.
+2. **Codebase:** implemented inside `icl_dynamics` (`style: singh` configs); the first-run `gpu_sweep` code is untouched.
+3. **Training length:** 20M sequences (625k steps) for every run; runs can be extended later with `singh-resume`
+   (constant LR makes extension exact; checkpoint steps are absolute and log-spaced).
+4. **ICL evaluators:** both Singh's (`icl_singh`, training classes relabelled {0, 1}) and held-out (`icl_heldout`).
+5. **Optimizer scope (option A):** the compared optimizer acts only on the 8 attention q/k/v/o matrices (q, k, v as
+   separate matrices); everything else uses control Adam lr 1e-5.
+6. **LR selection:** lowest mean training loss over the final 10k steps, non-diverged runs only, chosen per
+   (optimizer, burstiness); grid extended if the winner is at an edge.
+7. **Burstiness:** 50% and 100% now; 90% possibly later. Non-bursty = both context classes differ from the query class.
+8. **Checkpoints:** log-spaced (absolute steps) plus a resumable `latest`.
+9. **Seeds:** sweep on seed 100; final runs are seeds 0, 1, 2 at the locked LR for each (optimizer, burstiness).
+10. **Hardware:** GCP `g2-standard-96` (8× L4), ~6 jobs per GPU. See `docs/singh-runbook.md`.
 
 ## Open items
 

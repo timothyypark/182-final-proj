@@ -1,0 +1,5 @@
+extends:
+  - singh_bursty100.yaml
+experiment: singh_bursty50
+training:
+  p_bursty: 0.5

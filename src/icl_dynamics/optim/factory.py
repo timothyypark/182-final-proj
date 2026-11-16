@@ -1,6 +1,7 @@
 import torch
 
 from .groups import parameter_groups
+from .singh_groups import singh_parameter_groups
 
 
 class OptimizerBundle:
@@ -47,6 +48,41 @@ def build_optimizers(model, config):
         )
     else:
         raise ValueError("Unknown optimizer: " + name)
+    control_config = config["control"]
+    shared = torch.optim.AdamW(
+        control,
+        lr=control_config["lr"],
+        betas=tuple(control_config["betas"]),
+        eps=control_config["eps"],
+        weight_decay=control_config["weight_decay"],
+    )
+    return OptimizerBundle(selected, shared, manifest)
+
+
+def _build_treatment(treatment, config):
+    name = config["name"]
+    common = dict(lr=config["lr"], weight_decay=config["weight_decay"])
+    if name == "adamw":
+        return torch.optim.AdamW(treatment, **common, betas=tuple(config["betas"]), eps=config["eps"])
+    elif name == "sgd_momentum":
+        return torch.optim.SGD(
+            treatment, **common, momentum=config["momentum"], nesterov=config["nesterov"]
+        )
+    elif name == "muon":
+        return torch.optim.Muon(
+            treatment,
+            **common,
+            momentum=config["momentum"],
+            nesterov=config["nesterov"],
+            ns_steps=config["ns_steps"],
+            adjust_lr_fn=config["adjust_lr_fn"],
+        )
+    raise ValueError("Unknown optimizer: " + name)
+
+
+def build_singh_optimizers(model, config):
+    treatment, control, manifest = singh_parameter_groups(model)
+    selected = _build_treatment(treatment, config)
     control_config = config["control"]
     shared = torch.optim.AdamW(
         control,

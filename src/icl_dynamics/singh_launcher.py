@@ -21,9 +21,10 @@ from .cli import _run_status
 OPTIMIZERS = ["adamw", "sgd_momentum", "muon"]
 EXPERIMENTS = ["singh_bursty100", "singh_bursty50"]
 LR_GRIDS = {
-    "adamw": [3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3],
-    "sgd_momentum": [1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1],
-    "muon": [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2],
+    # Extended downward after the first sweep put 4 of 6 winners at the low edge (2026-11-16).
+    "adamw": [3e-7, 1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3],
+    "sgd_momentum": [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1],
+    "muon": [1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2],
 }
 
 

@@ -355,9 +355,9 @@ def main(argv=None):
 
     p = commands.add_parser("singh-tune", help="Singh-style LR sweep with loss-based selection")
     p.add_argument("--config", default="configs/experiments/singh_bursty100.yaml")
-    p.add_argument("--adamw-lrs", default="3e-6,1e-5,3e-5,1e-4,3e-4,1e-3")
-    p.add_argument("--sgd-lrs", default="1e-3,3e-3,1e-2,3e-2,1e-1,3e-1")
-    p.add_argument("--muon-lrs", default="1e-4,3e-4,1e-3,3e-3,1e-2,3e-2")
+    p.add_argument("--adamw-lrs", default="3e-7,1e-6,3e-6,1e-5,3e-5,1e-4,3e-4,1e-3")
+    p.add_argument("--sgd-lrs", default="1e-4,3e-4,1e-3,3e-3,1e-2,3e-2,1e-1,3e-1")
+    p.add_argument("--muon-lrs", default="1e-5,3e-5,1e-4,3e-4,1e-3,3e-3,1e-2,3e-2")
     p.add_argument("--max-steps", type=int, default=625000)
     p.add_argument("--seed", type=int, default=100)
     p.add_argument("--dry-run", action="store_true")

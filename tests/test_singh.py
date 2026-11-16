@@ -812,10 +812,10 @@ class TestSinghLauncher:
         assert action == "train"
         assert detail == "new"
 
-    def test_sweep_dry_run_36_jobs(self):
+    def test_sweep_dry_run_48_jobs(self):
         from icl_dynamics.singh_launcher import _build_sweep_jobs
         jobs = _build_sweep_jobs(seed=100)
-        assert len(jobs) == 36  # 6 LRs x 3 optimizers x 2 experiments
+        assert len(jobs) == 48  # 8 LRs x 3 optimizers x 2 experiments
 
     def test_final_dry_run_18_jobs(self, tmp_path):
         from icl_dynamics.singh_launcher import _build_final_jobs

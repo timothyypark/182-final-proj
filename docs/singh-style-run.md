@@ -137,6 +137,48 @@ Source: paper ([arXiv v2](https://arxiv.org/html/2503.05631v2)) and the authors'
 9. **Seeds:** sweep on seed 100; final runs are seeds 0, 1, 2 at the locked LR for each (optimizer, burstiness).
 10. **Hardware:** GCP `g2-standard-96` (8× L4), ~6 jobs per GPU. See `docs/singh-runbook.md`.
 
+## Revision after the LR sweep (2026-11-16, before any final-seed results)
+
+**What the sweep showed (seed 100, 625k steps, 6 LRs per optimizer):** the loss rule (decision 6) selects low LRs at
+which ICL never emerges (selected LRs had peak `icl_singh` 0.51–0.53). The model goes directly to CIWL, so final runs
+at those LRs would show flat chance-level ICL for every optimizer. Four of six loss-selected LRs were also at the low
+edge of the grid; a downward extension was started and then stopped when this rule was replaced. This change of rule
+was made **after** seeing sweep results and is reported as such.
+
+**Replacement design: three LR roles per (optimizer, burstiness), chosen from the seed-100 sweep.**
+
+- *Peak-ICL LR*: highest peak `icl_singh` restricted accuracy. Ties within 0.005 go to the lower LR.
+- *Memorisation end*: lowest final-window training loss (the original rule; equals the best-IWL LR at 50% bursty).
+- *Middle*: the grid LR closest to the log-midpoint of the two. Omitted when they are adjacent.
+
+| | Peak-ICL | Middle | Memorisation end |
+|---|---|---|---|
+| AdamW 100% | 1e-3 | 1e-4 | 3e-5 |
+| Muon 100% | 1e-3 | 3e-4 | 1e-4 |
+| SGD 100% | 1e-2 | — | 3e-3 |
+| AdamW 50% | 1e-3 | 1e-4 | 3e-6 |
+| Muon 50% | 3e-3 | 3e-4 | 1e-4 |
+| SGD 50% | 1e-2 | 3e-3 | 1e-3 |
+
+Final runs: seeds 0, 1, 2 for each of these 17 settings (51 runs, 625k steps), listed in
+`configs/singh_final_jobs.json`. AdamW's peak-ICL LR is at the top of its grid, so AdamW 3e-3 (seed 100, both
+burstiness values) is added as a sweep check. If it peaks higher by more than 0.005, AdamW's peak-ICL role moves to 3e-3
+and that LR gets seeds 0–2.
+
+**Comparison measures, fixed before final results.** Primary comparison is across optimizers at the *peak-ICL* role
+(not at equal numeric LR, which means different step sizes across optimizers). The other two roles are robustness and
+descriptive context. Per run, from `validation.jsonl` (evaluated every 3,125 steps), refined early by post-hoc
+evaluation of the log-spaced checkpoints:
+
+1. Peak `icl_singh` (restricted accuracy) and the step at which it occurs.
+2. Final `icl_singh` and `icl_heldout` (at 625k steps).
+3. ICL half-life: steps from the peak until `icl_singh` first falls below `0.5 + (peak − 0.5)/2`; censored if never.
+4. CIWL takeover: first step at which `ciwl` restricted accuracy ≥ 0.9.
+5. Final `flip` restricted accuracy (1 = ICL, 0 = CIWL) and final `iwl` full accuracy.
+6. Area under the `icl_singh − 0.5` curve over training (log-step axis), a single summary of ICL persistence.
+
+Reported as mean and min–max over seeds 0–2. With three seeds, differences are described, not significance-tested.
+
 ## Open items
 
 - Equinox and PyTorch use different LayerNorm and init conventions; these need to be matched explicitly.

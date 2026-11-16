@@ -126,6 +126,18 @@ def _build_final_jobs(selection_path, seeds=(0, 1, 2)):
     return jobs
 
 
+def _build_file_jobs(jobs_file):
+    """Explicit job list, launched in file order: [{experiment, optimizer, lr, seed}, ...]."""
+    jobs = []
+    for spec in json.loads(Path(jobs_file).read_text()):
+        if spec["experiment"] not in EXPERIMENTS or spec["optimizer"] not in OPTIMIZERS:
+            sys.exit(f"ERROR: bad job spec {spec}")
+        run_dir, max_steps = _resolve_run_dir(spec["experiment"], spec["optimizer"], float(spec["lr"]), int(spec["seed"]))
+        jobs.append(dict(experiment=spec["experiment"], optimizer=spec["optimizer"], lr=float(spec["lr"]),
+                         seed=int(spec["seed"]), run_dir=run_dir, max_steps=max_steps))
+    return jobs
+
+
 def _job_command(job, action):
     base = [
         sys.executable, "-m", "icl_dynamics.cli",
@@ -150,7 +162,7 @@ def _job_label(job):
     return f"{job['experiment']}_{job['optimizer']}_lr{job['lr']}_s{job['seed']}"
 
 
-def run_launcher(stage, selection_json=None, n_gpus=None, jobs_per_gpu=6,
+def run_launcher(stage, selection_json=None, jobs_file=None, n_gpus=None, jobs_per_gpu=6,
                  dry_run=False, log_dir=None):
     if n_gpus is None:
         n_gpus = _detect_gpus()
@@ -170,6 +182,11 @@ def run_launcher(stage, selection_json=None, n_gpus=None, jobs_per_gpu=6,
             print("ERROR: --selection-json required for final stage", flush=True)
             sys.exit(1)
         jobs = _build_final_jobs(selection_json)
+    elif stage == "jobs":
+        if not jobs_file:
+            print("ERROR: --jobs-file required for jobs stage", flush=True)
+            sys.exit(1)
+        jobs = _build_file_jobs(jobs_file)
     else:
         print(f"ERROR: Unknown stage '{stage}'", flush=True)
         sys.exit(1)

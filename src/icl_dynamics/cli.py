@@ -371,8 +371,9 @@ def main(argv=None):
     p.add_argument("--output", default="runs/singh_selection.json", help="Output selection JSON path")
 
     p = commands.add_parser("singh-launch", help="Launch Singh sweep/final jobs across GPUs")
-    p.add_argument("stage", choices=["sweep", "final"])
+    p.add_argument("stage", choices=["sweep", "final", "jobs"])
     p.add_argument("--selection-json", default=None)
+    p.add_argument("--jobs-file", default=None, help="JSON list of {experiment, optimizer, lr, seed} (stage jobs)")
     p.add_argument("--gpus", type=int, default=None)
     p.add_argument("--jobs-per-gpu", type=int, default=6)
     p.add_argument("--dry-run", action="store_true")
@@ -558,6 +559,7 @@ def main(argv=None):
         run_launcher(
             stage=args.stage,
             selection_json=args.selection_json,
+            jobs_file=args.jobs_file,
             n_gpus=args.gpus,
             jobs_per_gpu=args.jobs_per_gpu,
             dry_run=args.dry_run,

@@ -837,3 +837,16 @@ class TestSinghLauncher:
         atomic_json(sel_path, sel)
         with pytest.raises(SystemExit):
             _build_final_jobs(str(sel_path))
+
+
+def test_jobs_file_stage_dry_run(tmp_path, monkeypatch):
+    import json as _json
+    from icl_dynamics.singh_launcher import run_launcher
+
+    spec = [dict(experiment="singh_bursty100", optimizer="muon", lr=1e-3, seed=0),
+            dict(experiment="singh_bursty50", optimizer="adamw", lr=3e-6, seed=2)]
+    path = tmp_path / "jobs.json"
+    path.write_text(_json.dumps(spec))
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])
+    plan = run_launcher("jobs", jobs_file=str(path), n_gpus=2, dry_run=True, log_dir=tmp_path / "logs")
+    assert [(j["optimizer"], j["lr"], j["seed"]) for j, _, _ in plan] == [("muon", 1e-3, 0), ("adamw", 3e-6, 2)]

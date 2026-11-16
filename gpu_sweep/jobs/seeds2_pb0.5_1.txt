@@ -1,0 +1,2 @@
+adamw_lr0.0003_s2 --opt adamw --lr 0.0003 --p_bursty 0.5 --seed 2 --data_seed 2
+muon_lr0.0003_s1 --opt muon --lr 0.0003 --p_bursty 0.5 --seed 1 --data_seed 1

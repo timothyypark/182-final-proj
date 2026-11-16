@@ -1,0 +1,1 @@
+adamw_lr3e-5 --opt adamw --lr 3e-5

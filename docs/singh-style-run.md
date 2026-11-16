@@ -73,17 +73,67 @@ dominated by kernel-launch overhead. Rough guess: 30–60 min per 600k-step run,
 | Piece | Status |
 |---|---|
 | 8× class augmentation | In progress (separate workstream) |
-| Exact spec extraction from Singh et al. | In progress |
+| Exact spec extraction from Singh et al. | Done (see Reference spec) |
 | Frozen-encoder embeddings, 2-pair sequences, attention-only model, evaluators, long-run checkpointing | Not started; begins once the spec is confirmed |
 | LR sweep, seed runs, plots | Not started |
 
+## Reference spec (Singh et al. paper + released code)
+
+Source: paper ([arXiv v2](https://arxiv.org/html/2503.05631v2)) and the authors' code,
+[github.com/aadityasingh/icl-dynamics](https://github.com/aadityasingh/icl-dynamics) (commit 85b895c,
+`coopetition_paper_sweep.py`). In that code "iters" counts **sequences**, not steps.
+
+- **Augmentation:** rotations {0, 90, 180, 270}° × {no flip, horizontal flip} = 8. Chan et al. (2022) treat each
+  (character, transform) as its own class of 20 exemplars. The train split is deterministic, not random:
+  train = 1600 characters × 8 transforms = 12,800 classes; the remaining 23 characters × 8 = 184 classes are unused
+  by the main-run evaluators. Caveat: as read (not run), the released feature-extraction indexing groups 20 consecutive
+  (image, transform) items per class rather than clean (character, transform) classes.
+- **Encoder:** torchvision `ResNet18_Weights.IMAGENET1K_V1`, frozen, features extracted once offline.
+  Preprocessing: Resize(224) → CenterCrop(224) → Grayscale(3 channels) → ToTensor → ImageNet Normalize.
+  The 512-d avgpool feature is projected with Linear(512→64, bias). No embedding noise.
+- **Labels and tokens:** output vocabulary 12,800 (label of class c is c). Labels are embedded with
+  Linear(12800→64, no bias), init truncated normal std 0.02. Tokens are interleaved `[x1, l1, x2, l2, xq]`
+  (length 5).
+- **Sequences:** query class uniform over the 12,800 (no Zipf). Bursty: one context item from the query class and
+  one distractor from a uniformly random other class, order shuffled. Exemplars are drawn uniformly with replacement
+  from the 20, so the context exemplar equals the query image with probability 1/20.
+- **Model:** learned absolute positions, a Linear(32→64, no bias) on one-hot position. 2 pre-LN attention-only blocks
+  (`x + Attn(LN(x))`). Attention: qkv Linear(64→192, no bias), output Linear(64→64, no bias), 8 heads × dim 8,
+  causal. Then final LN and unembedding Linear(64→12800, bias). Loss: cross-entropy on the query only.
+  Init: lecun_normal (truncated, variance 1/fan_in), zero biases, LN affine with eps 1e-5.
+- **Optimization:** Adam β = (0.9, 0.999), eps 1e-8, lr 1e-5, batch 32, constant LR. No warmup, schedule,
+  clipping or weight decay.
+- **Length and seeds:** most plots use 20M sequences (625k steps); the main sweep runs 64M (2M steps).
+  The main run uses init seed 5 and train seed 2; the appendix adds 2 more init/train seeds.
+- **Evaluators:** all four use **training classes** (the first 1600) and exemplars 0–4, with 5,000 fixed sequences
+  each, evaluated every 100k sequences.
+  - ICL: bursty sequence, class labels replaced by a random permutation of {0, 1}.
+  - IWL: both context classes differ from the query class; labels unchanged.
+  - CIWL: as IWL, but one random context item carries the query's true label.
+  - Flip: bursty sequence with the two context labels swapped.
+  - Accuracy: ICL, CIWL and Flip use argmax restricted to the labels in context (chance 0.5); IWL uses
+    full-vocabulary argmax.
+- **Sensitivities reported:**
+  - Learned absolute positions are required (sinusoidal and RoPE gave no ICL).
+  - Fewer classes weakens transience.
+  - MLPs give transience followed by resurgence.
+  - Forcing the context exemplar to be the query image makes ICL persist.
+
+## Decisions needed
+
+1. **Augmentation class layout:** clean (character × transform) classes as in Chan et al., or the released code's
+   grouping. Proposed: clean, recorded as a deliberate deviation.
+2. **Training length:** 20M sequences (625k steps; matches most figures) or 64M (2M steps; matches their sweep).
+3. **ICL evaluator:** Singh's version (training classes relabelled to {0, 1}) and/or held-out classes as in the first
+   run. Proposed: report both.
+4. **Non-Adam optimizers:** Muon applies to qkv and output projections only; embeddings, unembedding, LN and positions
+   use Adam (lr 1e-5) as the fixed control optimizer. SGD momentum and Muon settings come from our sweep.
+5. **50% bursty with 2 pairs:** non-bursty = both context classes differ from the query class
+   (the same construction as the IWL evaluator).
+
 ## Open items
 
-- Confirm from the paper: exact transforms for the 8× augmentation and use of the 184 non-training classes;
-  ResNet18 layer/normalisation for grayscale input; label vocabulary and token layout; how the second context
-  class is chosen; exact ICL/IWL/CIWL/Flip construction and accuracy definition; warmup/schedule, weight decay,
-  gradient clipping, and total training length.
-- How 50% bursty is defined with 2 context pairs (non-bursty = query class absent from both pairs).
+- Equinox and PyTorch use different LayerNorm and init conventions; these need to be matched explicitly.
 - Which codebase hosts this run (`gpu_sweep/` vs `src/icl_dynamics/`); augmentation is currently being added to
   `src/icl_dynamics`.
 - Final LR grids after the pilot timing/stability run.

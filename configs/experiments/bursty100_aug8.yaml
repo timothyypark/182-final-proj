@@ -1,0 +1,2 @@
+extends: [bursty100.yaml, ../datasets/omniglot_65_10_25_aug8.yaml]
+experiment: bursty100_aug8

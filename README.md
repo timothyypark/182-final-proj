@@ -22,6 +22,7 @@ The CPU dependency index is intentional for this environment. A GPU machine need
 
 - `configs/experiments/bursty50.yaml` and `bursty100.yaml`: primary 1,055/162/406 class split, fixed labels 0–1054, uniform class sampling, 3 layers, 64 dimensions, 8 heads, 256-wide MLP.
 - `configs/models/`: configurable 3-, 6-, and 12-layer architectures.
+- `configs/experiments/bursty50_aug8.yaml` and `bursty100_aug8.yaml`: same base split as above with 8x class augmentation (4 rotations x 2 flip states), yielding 8,440 training / 1,296 validation / 3,248 test virtual classes. Each episode enforces distinct base characters across class slots.
 - `configs/experiments/paper1600.yaml`: separate 1,600/0/23 split with a 1,600-label head. This is a split compatibility configuration, **not a claim of exact paper replication**. There is no unseen-class validation set; automated held-out ICL tuning rejects this configuration. Establish a separate validation protocol before a replication study. Its validation banks contain only familiar-class metrics; test classes remain unused in training.
 - `configs/experiments/verification.yaml`: full image resolution and model, batch 2, 1,000 updates, and 16 evaluation episodes per metric. This is a plumbing check, not an experiment result.
 

@@ -37,13 +37,27 @@ def atomic_json(path, value):
     os.replace(temporary, path)
 
 
+def _validate_augment(config):
+    aug = config.get("augment")
+    if not aug:
+        return 1
+    if aug.get("rotations") != [0, 1, 2, 3]:
+        raise ValueError(f"augment.rotations must be exactly [0, 1, 2, 3]; got {aug.get('rotations')!r}")
+    flip = aug.get("flip")
+    if not isinstance(flip, bool):
+        raise ValueError(f"augment.flip must be a bool; got {flip!r}")
+    return 4 * (2 if flip else 1)
+
+
 def split_path(config):
-    return Path(config["root"]) / (
-        "split_" + digest({"counts": config["counts"], "seed": config["split_seed"]})[:16]
-    )
+    key = {"counts": config["counts"], "seed": config["split_seed"]}
+    if "augment" in config:
+        key["augment"] = config["augment"]
+    return Path(config["root"]) / ("split_" + digest(key)[:16])
 
 
 def prepare(config):
+    _validate_augment(config)
     root = Path(config["root"])
     raw = root / "raw"
     raw.mkdir(parents=True, exist_ok=True)
@@ -130,6 +144,8 @@ def prepare(config):
         images_sha256=index["images_sha256"],
         records=records,
     )
+    if "augment" in config:
+        manifest["augment"] = config["augment"]
     path = split_path(config)
     target = path / "manifest.json"
     if target.exists() and json.loads(target.read_text()) != manifest:
@@ -149,11 +165,36 @@ class Dataset:
             raise ValueError("Processed image checksum mismatch; rerun data preparation")
         self.split_hash = digest(self.manifest)
         self.images = np.load(Path(config["root"]) / "images.npy", mmap_mode="r")
-        self.classes = {s: [] for s in ("train", "val", "test")}
-        self.labels = {}
+        self.T = _validate_augment(config)
+        base_classes = {s: [] for s in ("train", "val", "test")}
+        base_labels = {}
         for row in self.manifest["records"][::20]:
             cid = row["global_class_id"]
-            self.classes[row["split"]].append(cid)
+            base_classes[row["split"]].append(cid)
             if row["global_train_label"] is not None:
-                self.labels[cid] = row["global_train_label"]
+                base_labels[cid] = row["global_train_label"]
+        if self.T == 1:
+            self.classes = base_classes
+            self.labels = base_labels
+        else:
+            self.classes = {s: [] for s in ("train", "val", "test")}
+            self.labels = {}
+            for split, cids in base_classes.items():
+                for cid in cids:
+                    for t in range(self.T):
+                        vcid = cid * self.T + t
+                        self.classes[split].append(vcid)
+                        if cid in base_labels:
+                            self.labels[vcid] = base_labels[cid] * self.T + t
         self.n_labels = len(self.labels)
+        if self.T > 1:
+            self._base_arrays = {}
+            self._base_to_variants = {}
+            for split, vcids in self.classes.items():
+                pool = np.asarray(vcids)
+                bases = np.unique(pool // self.T)
+                self._base_arrays[split] = bases
+                mapping = {}
+                for b in bases:
+                    mapping[int(b)] = pool[pool // self.T == b]
+                self._base_to_variants[split] = mapping

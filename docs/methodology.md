@@ -26,6 +26,16 @@ Held-out ICL uses two validation/test classes, four supports each and one distin
 
 Validation/test banks use separate seeds and indices only. The 1600-class configuration has no held-out validation classes, so its validation metrics cannot establish unseen-class ICL or support held-out LR tuning. Resolve that design before a paper-replication study. Never pool it with the primary split.
 
+## Class augmentation
+
+Each of the 1,623 base Omniglot characters yields T=8 virtual classes via geometric transforms: rotation by k*90 degrees counterclockwise (k in {0,1,2,3}) followed optionally by a left-right flip. Transform index t maps to rotation k = t % 4 and flip when t // 4 == 1. Each virtual class has the same 20 exemplars as its base character, transformed identically. Virtual class ID: vcid = base_cid * T + t. Training labels follow the same expansion: train_label = base_train_label * T + t, yielding 8,440 training labels with the [1055,162,406] base split.
+
+Splits are defined by base character: all 8 transforms of a base character land in the same split (train/val/test). The split_path digest includes the augment configuration, so augmented and non-augmented datasets produce distinct manifests and banks.
+
+Within each episode, distinct virtual class slots must also have distinct base characters (vcid // T). This prevents an episode from containing, say, the 0-degree and 90-degree rotations of the same character as nominally different classes. This is a deliberate deviation from Chan et al. (2022), whose open-source code (`google-deepmind/emergent_in_context_learning`, `datasets/data_generators.py`, `_apply_image_augmentations`) does not enforce this constraint. When T=1 (no augmentation), the constraint is vacuous and no additional RNG draws occur, preserving exact backward compatibility.
+
+References: Chan et al. (2022) Appendix A describes the rotation/flip augmentation protocol. Singh et al. (2023) Section 4.2 uses 12,800 virtual classes. Singh et al. (2025) Section 2.2 uses 12,984 virtual classes. More classes strengthen in-context learning and slow the transition to in-weights learning; no reference demonstrates ICL transience within 100k training steps (the decline reported by Singh 2023 occurs over millions of steps).
+
 ## Optimization and reproducibility
 
 Only attention/MLP weight matrices receive the selected treatment optimizer. Everything else uses an independent common AdamW optimizer with identical settings across treatments; its actual states naturally diverge with gradients. Weight decay defaults to zero. Native PyTorch 2.9.1 Muon uses five Newton–Schulz steps, momentum 0.95, Nesterov, and `adjust_lr_fn=original`. Fused QKV treatment and Muon's LR adjustment are recorded choices, not claims that equal numeric learning rates mean equal update magnitudes.

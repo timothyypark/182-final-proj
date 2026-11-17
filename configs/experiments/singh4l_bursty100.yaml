@@ -1,0 +1,5 @@
+extends:
+  - singh_bursty100.yaml
+experiment: singh4l_bursty100
+model:
+  layers: 4

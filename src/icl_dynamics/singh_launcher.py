@@ -20,6 +20,7 @@ from .cli import _run_status
 
 OPTIMIZERS = ["adamw", "sgd_momentum", "muon"]
 EXPERIMENTS = ["singh_bursty100", "singh_bursty50"]
+EXTRA_EXPERIMENTS = ["singh4l_bursty100", "singh4l_bursty50"]  # jobs-file stage only
 LR_GRIDS = {
     # Extended downward after the first sweep put 4 of 6 winners at the low edge (2026-11-16).
     "adamw": [3e-7, 1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3],
@@ -130,7 +131,7 @@ def _build_file_jobs(jobs_file):
     """Explicit job list, launched in file order: [{experiment, optimizer, lr, seed}, ...]."""
     jobs = []
     for spec in json.loads(Path(jobs_file).read_text()):
-        if spec["experiment"] not in EXPERIMENTS or spec["optimizer"] not in OPTIMIZERS:
+        if spec["experiment"] not in EXPERIMENTS + EXTRA_EXPERIMENTS or spec["optimizer"] not in OPTIMIZERS:
             sys.exit(f"ERROR: bad job spec {spec}")
         run_dir, max_steps = _resolve_run_dir(spec["experiment"], spec["optimizer"], float(spec["lr"]), int(spec["seed"]))
         jobs.append(dict(experiment=spec["experiment"], optimizer=spec["optimizer"], lr=float(spec["lr"]),

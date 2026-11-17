@@ -101,6 +101,24 @@ Design, LR-selection rules and pre-registered measures: `docs/singh-style-run.md
 - **Seed effects in Singh et al. 2025:** the data seed barely matters. The initialization seed can shift when ICL fades, but not the overall shape. Our seeds vary both together.
 - **Optimizer switching mid-training:** studied for LLM pretraining loss (e.g. arXiv 2610.22650, 2606.21514), not for ICL. We considered a swap experiment and decided against it.
 
+## How the ICL test works, and why it floors at 0.50
+
+**How the test is built** (`data/singh_eval_banks.py`, `evaluation/singh_metrics.py`):
+- **A fixed bank:** 5,000 `icl_singh` episodes are generated once from a fixed seed and saved. Every run is scored on the same episodes at every evaluation, so curve wiggles reflect model changes, not resampling.
+- **Each episode:** two different training characters, with the query matching one of them. Their real labels are replaced by a random assignment of {0, 1}, so memorized labels carry no information.
+- **Scoring:** `restricted_accuracy` takes the argmax over the logits of the two context labels only, so chance is 0.5.
+
+**Why it floors at 0.50.** Once context-matching is gone, the model's preference between the two labels is unrelated to the correct one: labels and match position are both random. Scoring below 0.5 would need something that systematically points to the wrong label.
+- Flip has such a signal: the memorized label is planted on the wrong context item. That's why Flip drops to 0 while ICL stops at 0.5.
+
+**It does go below 0.5 by chance.** For 50% bursty runs after step 400k (n = 3,285 evaluations):
+
+| Mean | Min | Max | Share below 0.5 |
+|---|---|---|---|
+| 0.505 | 0.484 | 0.646 | 38% |
+
+This matches the binomial SD for 5,000 coin flips, ≈ 0.007 (2-SD range ≈ 0.486–0.514). Because the bank is fixed, a model with no ICL can sit slightly above or below 0.5 for a stretch.
+
 ## Caveats
 
 - Final runs have 3 seeds each; differences are described, not significance-tested.
@@ -111,7 +129,10 @@ Design, LR-selection rules and pre-registered measures: `docs/singh-style-run.md
 
 ## Open next steps
 
-1. A 4-layer SGD LR check: about 4 LRs on one seed, roughly 1 hour.
+1. **In progress (launched 2026-11-17): 4-layer SGD LR sweep.** Job list: `configs/singh4l_sgd_lr_jobs.json`.
+   - **Grid:** 1e-3, 3e-3, 3e-2, 1e-1, 3e-1 (1e-2 already done), both mixtures, seeds 0–2, so 30 runs.
+   - **Why seeds 0–2 rather than the seed-100 sweep protocol:** SGD is unreliable from seed to seed, so a single seed could pick the wrong LR. With seeds 0–2, the sweep runs double as the final runs.
+   - **Selection rule** (fixed before results): for each mixture, the highest mean (over seeds 0–2) peak `icl_singh`; ties within 0.005 go to the lower LR.
 2. More seeds at the peak-ICL LR, 100% bursty, to settle whether Muon's ICL fades more.
 3. Free analyses on existing data:
    - peak ICL, final ICL and final IWL vs LR, per optimizer;

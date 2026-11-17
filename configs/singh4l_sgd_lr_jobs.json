@@ -1,0 +1,182 @@
+[
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.001,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.001,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.001,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.001,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.001,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.001,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.003,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.003,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.003,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.003,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.003,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.003,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.03,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.03,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.03,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.03,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.03,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.03,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.1,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.1,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.1,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.1,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.1,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.1,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.3,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.3,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty100",
+  "optimizer": "sgd_momentum",
+  "lr": 0.3,
+  "seed": 2
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.3,
+  "seed": 0
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.3,
+  "seed": 1
+ },
+ {
+  "experiment": "singh4l_bursty50",
+  "optimizer": "sgd_momentum",
+  "lr": 0.3,
+  "seed": 2
+ }
+]

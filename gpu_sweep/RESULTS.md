@@ -54,4 +54,29 @@ Following swapped context labels (100% bursty, best LR, mean of 3 seeds):
 | `final_pb0.5`, `final_pb1.0` | seeds 1 and 2 across the LR grid, 100k | 52 |
 | `long` | continuations to 1M steps | 13 |
 
-Checkpoints (24 GB) are not in git. They are on tiamat at `/data/maitree-tiamat/icl-optimizers/runs/`.
+## Figures
+
+- `figs/style_icl_iwl_pb1.0.png`, `figs/style_icl_iwl_pb0.5.png`: ICL vs IWL per optimizer (rows) and LR role (columns), 100k steps.
+- `figs/style_icl_by_optimizer.png`: ICL by optimizer for each LR role and both data mixtures.
+- `figs/style_long_pb1.0.png`, `figs/style_long_by_optimizer.png`: 1M-step runs, best LR per optimizer, 3 seeds.
+
+LR roles: peak-ICL LR = highest mean peak ICL in the sweep, memorization-end LR = lowest stable LR in the grid,
+middle LR = grid LR closest to the geometric mean of the two.
+
+## Checkpoints
+
+`final_checkpoints/<group>/<run>_step<N>.pt` holds the last checkpoint of every finished run (105 runs, 204 MB).
+The 100k-step runs store model weights only. The 1M-step runs in `final_checkpoints/long/` also store
+optimizer and data RNG state, so they can be resumed.
+
+```python
+import torch
+from icl.model import ICLTransformer
+ck = torch.load("final_checkpoints/long/pb1.0_muon_lr3e-3_step1000000.pt", map_location="cpu")
+a = ck["args"]
+model = ICLTransformer(a["min_labels"], a["width"], a["layers"], a["heads"])
+model.load_state_dict(ck["model"])
+```
+
+Every intermediate checkpoint (24 GB, every 2k steps, every 10k past 500k) is on tiamat at
+`/data/maitree-tiamat/icl-optimizers/runs/`.

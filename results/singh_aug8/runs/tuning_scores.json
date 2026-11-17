@@ -1,0 +1,290 @@
+[
+  {
+    "lr": 0.0003,
+    "mean_final_loss": 0.011013767961412669,
+    "optimizer": "adamw",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/adamw/seed_100/098888c1bca4ec9b",
+    "status": "ok"
+  },
+  {
+    "lr": 1e-05,
+    "mean_final_loss": 0.009455146919935941,
+    "optimizer": "adamw",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/adamw/seed_100/21e32a5bb513924d",
+    "status": "ok"
+  },
+  {
+    "lr": 0.001,
+    "mean_final_loss": 0.012367231864482164,
+    "optimizer": "adamw",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/adamw/seed_100/439883c899bf5853",
+    "status": "ok"
+  },
+  {
+    "lr": 0.0001,
+    "mean_final_loss": 0.009626715164631604,
+    "optimizer": "adamw",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/adamw/seed_100/8414b648991ac2e4",
+    "status": "ok"
+  },
+  {
+    "lr": 3e-05,
+    "mean_final_loss": 0.007288520550355315,
+    "optimizer": "adamw",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/adamw/seed_100/928abdf67f080821",
+    "status": "ok"
+  },
+  {
+    "lr": 3e-06,
+    "mean_final_loss": 0.012639624811708928,
+    "optimizer": "adamw",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/adamw/seed_100/a29a5b3c513e72d0",
+    "status": "ok"
+  },
+  {
+    "lr": 0.3,
+    "mean_final_loss": null,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/sgd_momentum/seed_100/1537cdbed6344f85",
+    "status": "diverged"
+  },
+  {
+    "lr": 0.001,
+    "mean_final_loss": 0.007550584524869919,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/sgd_momentum/seed_100/36eb123649f800e9",
+    "status": "ok"
+  },
+  {
+    "lr": 0.01,
+    "mean_final_loss": 0.008057446777820587,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/sgd_momentum/seed_100/3fd62582fc5ebb97",
+    "status": "ok"
+  },
+  {
+    "lr": 0.1,
+    "mean_final_loss": 0.06468854583799839,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/sgd_momentum/seed_100/548684ddb4c78b30",
+    "status": "ok"
+  },
+  {
+    "lr": 0.03,
+    "mean_final_loss": 0.03292198348790407,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/sgd_momentum/seed_100/932e3d98bdd20497",
+    "status": "ok"
+  },
+  {
+    "lr": 0.003,
+    "mean_final_loss": 0.006521168025210499,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/sgd_momentum/seed_100/ad5909c4e9764564",
+    "status": "ok"
+  },
+  {
+    "lr": 0.001,
+    "mean_final_loss": 0.014336054399609565,
+    "optimizer": "muon",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/muon/seed_100/05aa32eb14ed7009",
+    "status": "ok"
+  },
+  {
+    "lr": 0.0001,
+    "mean_final_loss": 0.005601686565205455,
+    "optimizer": "muon",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/muon/seed_100/2cb42498694bf88e",
+    "status": "ok"
+  },
+  {
+    "lr": 0.03,
+    "mean_final_loss": 0.48276388794183733,
+    "optimizer": "muon",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/muon/seed_100/3e728bad6766982b",
+    "status": "ok"
+  },
+  {
+    "lr": 0.0003,
+    "mean_final_loss": 0.007708694599568844,
+    "optimizer": "muon",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/muon/seed_100/59c6e471e0ec6585",
+    "status": "ok"
+  },
+  {
+    "lr": 0.01,
+    "mean_final_loss": 0.20389798283576965,
+    "optimizer": "muon",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/muon/seed_100/a34e9cf88378a119",
+    "status": "ok"
+  },
+  {
+    "lr": 0.003,
+    "mean_final_loss": 0.020978581719100477,
+    "optimizer": "muon",
+    "p_bursty": 1.0,
+    "run_dir": "runs/singh_bursty100/gpt_2l_64d/muon/seed_100/f627f41bc733980a",
+    "status": "ok"
+  },
+  {
+    "lr": 0.001,
+    "mean_final_loss": 0.38430812656879426,
+    "optimizer": "adamw",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/adamw/seed_100/139cb0a2ebfdf1d8",
+    "status": "ok"
+  },
+  {
+    "lr": 3e-05,
+    "mean_final_loss": 0.31476207077503204,
+    "optimizer": "adamw",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/adamw/seed_100/13f35f07a47abeed",
+    "status": "ok"
+  },
+  {
+    "lr": 3e-06,
+    "mean_final_loss": 0.2920578271150589,
+    "optimizer": "adamw",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/adamw/seed_100/259fb0886fd147d0",
+    "status": "ok"
+  },
+  {
+    "lr": 1e-05,
+    "mean_final_loss": 0.30616791248321534,
+    "optimizer": "adamw",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/adamw/seed_100/d010a2b59198d638",
+    "status": "ok"
+  },
+  {
+    "lr": 0.0003,
+    "mean_final_loss": 0.3429161787033081,
+    "optimizer": "adamw",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/adamw/seed_100/d201e2cae8c89c01",
+    "status": "ok"
+  },
+  {
+    "lr": 0.0001,
+    "mean_final_loss": 0.3099726319313049,
+    "optimizer": "adamw",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/adamw/seed_100/f409592645564a20",
+    "status": "ok"
+  },
+  {
+    "lr": 0.001,
+    "mean_final_loss": 0.3167919635772705,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/sgd_momentum/seed_100/25a5637010dd01e7",
+    "status": "ok"
+  },
+  {
+    "lr": 0.003,
+    "mean_final_loss": 0.3560991644859314,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/sgd_momentum/seed_100/76ac1c4ea433261c",
+    "status": "ok"
+  },
+  {
+    "lr": 0.3,
+    "mean_final_loss": null,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/sgd_momentum/seed_100/9f195cd4154f4df3",
+    "status": "diverged"
+  },
+  {
+    "lr": 0.1,
+    "mean_final_loss": 1.6049428820610045,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/sgd_momentum/seed_100/a5d3dc82fe6340ab",
+    "status": "ok"
+  },
+  {
+    "lr": 0.01,
+    "mean_final_loss": 0.43201702535152436,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/sgd_momentum/seed_100/a65a593a581363b8",
+    "status": "ok"
+  },
+  {
+    "lr": 0.03,
+    "mean_final_loss": 0.5391153275966645,
+    "optimizer": "sgd_momentum",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/sgd_momentum/seed_100/f2a103eef9b8b2bb",
+    "status": "ok"
+  },
+  {
+    "lr": 0.003,
+    "mean_final_loss": 0.5550079822540284,
+    "optimizer": "muon",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/muon/seed_100/43593892cd09c4e8",
+    "status": "ok"
+  },
+  {
+    "lr": 0.001,
+    "mean_final_loss": 0.3898927390575409,
+    "optimizer": "muon",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/muon/seed_100/7f338d0c55256ae1",
+    "status": "ok"
+  },
+  {
+    "lr": 0.01,
+    "mean_final_loss": 1.3979755282402038,
+    "optimizer": "muon",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/muon/seed_100/82da44a5a3e54ec2",
+    "status": "ok"
+  },
+  {
+    "lr": 0.0001,
+    "mean_final_loss": 0.31165500581264494,
+    "optimizer": "muon",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/muon/seed_100/9a7e94d0bf9c1819",
+    "status": "ok"
+  },
+  {
+    "lr": 0.0003,
+    "mean_final_loss": 0.33788375556468964,
+    "optimizer": "muon",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/muon/seed_100/aee0f5498a149303",
+    "status": "ok"
+  },
+  {
+    "lr": 0.03,
+    "mean_final_loss": 4.256327819824219,
+    "optimizer": "muon",
+    "p_bursty": 0.5,
+    "run_dir": "runs/singh_bursty50/gpt_2l_64d/muon/seed_100/c6da51f9cf1aba38",
+    "status": "ok"
+  }
+]

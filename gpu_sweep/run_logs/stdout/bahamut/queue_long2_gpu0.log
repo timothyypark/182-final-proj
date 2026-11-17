@@ -1,0 +1,4 @@
+00:20:56 start pb1.0_muon_lr0.003_s1
+00:20:56 start pb1.0_adamw_lr0.0003_s1
+00:20:56 start pb1.0_sgd_lr0.01_s1
+11:06:59 queue jobs/long2_gpu0.txt finished

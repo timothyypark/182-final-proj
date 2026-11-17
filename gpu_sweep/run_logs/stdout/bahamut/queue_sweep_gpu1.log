@@ -1,0 +1,7 @@
+10:59:37 start muon_lr3e-2
+10:59:37 start sgd_lr3e-1
+10:59:37 start adamw_lr3e-3
+10:59:37 start sgd_lr1e0
+12:04:03 start muon_lr3e-3
+12:04:12 start sgd_lr3e-2
+12:49:40 queue jobs/sweep_gpu1.txt finished

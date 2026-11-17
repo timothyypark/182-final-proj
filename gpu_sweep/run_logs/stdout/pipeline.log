@@ -1,0 +1,171 @@
+2026-11-15 19:08:46 stage 1: launching p_bursty=1.0 sweep
+2026-11-15 19:13:48 sweeps: 0/26 runs finished
+2026-11-15 19:18:50 sweeps: 0/26 runs finished
+2026-11-15 19:23:52 sweeps: 0/26 runs finished
+2026-11-15 19:28:54 sweeps: 0/26 runs finished
+2026-11-15 19:33:56 sweeps: 0/26 runs finished
+2026-11-15 19:38:58 sweeps: 0/26 runs finished
+2026-11-15 19:44:00 sweeps: 0/26 runs finished
+2026-11-15 19:49:02 sweeps: 0/26 runs finished
+2026-11-15 19:54:04 sweeps: 0/26 runs finished
+2026-11-15 19:59:06 sweeps: 0/26 runs finished
+2026-11-15 20:04:08 sweeps: 2/26 runs finished
+2026-11-15 20:09:10 sweeps: 9/26 runs finished
+2026-11-15 20:14:12 sweeps: 11/26 runs finished
+2026-11-15 20:19:15 sweeps: 12/26 runs finished
+2026-11-15 20:24:17 sweeps: 12/26 runs finished
+2026-11-15 20:29:19 sweeps: 12/26 runs finished
+2026-11-15 20:34:21 sweeps: 12/26 runs finished
+2026-11-15 20:39:23 sweeps: 12/26 runs finished
+2026-11-15 20:44:25 sweeps: 13/26 runs finished
+2026-11-15 20:49:27 sweeps: 13/26 runs finished
+2026-11-15 20:54:30 sweeps: 15/26 runs finished
+2026-11-15 20:59:32 sweeps: 18/26 runs finished
+2026-11-15 21:04:34 sweeps: 18/26 runs finished
+2026-11-15 21:09:37 sweeps: 18/26 runs finished
+2026-11-15 21:14:39 sweeps: 18/26 runs finished
+2026-11-15 21:19:42 sweeps: 18/26 runs finished
+2026-11-15 21:24:44 sweeps: 18/26 runs finished
+2026-11-15 21:29:47 sweeps: 18/26 runs finished
+2026-11-15 21:34:49 sweeps: 18/26 runs finished
+2026-11-15 21:39:52 sweeps: 18/26 runs finished
+2026-11-15 21:44:54 sweeps: 18/26 runs finished
+2026-11-15 21:49:57 sweeps: 18/26 runs finished
+2026-11-15 21:54:59 sweeps: 22/26 runs finished
+2026-11-15 22:00:02 sweeps: 22/26 runs finished
+2026-11-15 22:05:04 sweeps: 26/26 runs finished
+2026-11-15 22:05:07 stage 2: sweeps finished
+| optimizer | lr | status | final train loss | final ICL (2-way) | peak ICL (2-way) | final IWL |
+|---|---|---|---|---|---|---|
+| AdamW | 0.0001 | done | 0.053 | 0.505 | 0.518 | 0.967 |
+| AdamW | 0.0003 **(best)** | done | 0.050 | 0.499 | 0.518 | 0.972 |
+| AdamW | 0.001 | done | 0.090 | 0.714 | 0.801 | 0.958 |
+| AdamW | 0.003 | done | 0.154 | 0.508 | 0.519 | 0.927 |
+| SGD+momentum | 0.01 **(best)** | done | 0.042 | 0.485 | 0.518 | 0.980 |
+| SGD+momentum | 0.03 | done | 0.059 | 0.520 | 0.530 | 0.970 |
+| SGD+momentum | 0.1 | done | 0.102 | 0.512 | 0.523 | 0.967 |
+| SGD+momentum | 0.3 | done | 4.593 | 0.491 | 0.521 | 0.100 |
+| SGD+momentum | 1 | done | 4.974 | 0.495 | 0.525 | 0.033 |
+| | | note: best SGD+momentum LR is at the edge of the grid | | | | |
+| Muon | 0.003 **(best)** | done | 0.047 | 0.501 | 0.518 | 0.967 |
+| Muon | 0.01 | done | 0.051 | 0.514 | 0.524 | 0.977 |
+| Muon | 0.03 | done | 0.053 | 0.505 | 0.518 | 0.985 |
+| Muon | 0.1 | done | 1.066 | 0.499 | 0.526 | 0.498 |
+| | | note: best Muon LR is at the edge of the grid | | | | |
+wrote 6 seed jobs to jobs/seeds_pb0.5_[0..2].txt
+| optimizer | lr | status | final train loss | final ICL (2-way) | peak ICL (2-way) | final IWL |
+|---|---|---|---|---|---|---|
+| AdamW | 0.0001 **(best)** | done | 0.016 | 0.840 | 0.858 | 0.110 |
+| AdamW | 0.0003 | done | 0.031 | 0.960 | 0.963 | 0.020 |
+| AdamW | 0.001 | done | 0.042 | 0.885 | 0.933 | 0.038 |
+| AdamW | 0.003 | done | 0.471 | 0.759 | 0.816 | 0.037 |
+| | | note: best AdamW LR is at the edge of the grid | | | | |
+| SGD+momentum | 0.01 **(best)** | done | 0.035 | 0.967 | 0.968 | 0.009 |
+| SGD+momentum | 0.03 | done | 0.036 | 0.930 | 0.937 | 0.022 |
+| SGD+momentum | 0.1 | done | 4.026 | 0.495 | 0.672 | 0.002 |
+| SGD+momentum | 0.3 | done | 1.609 | 0.496 | 0.527 | 0.363 |
+| SGD+momentum | 1 | done | 5.389 | 0.504 | 0.527 | 0.012 |
+| | | note: best SGD+momentum LR is at the edge of the grid | | | | |
+| Muon | 0.003 **(best)** | done | 0.029 | 0.972 | 0.984 | 0.010 |
+| Muon | 0.01 | done | 0.075 | 0.547 | 0.864 | 0.030 |
+| Muon | 0.03 | done | 0.491 | 0.510 | 0.525 | 0.004 |
+| Muon | 0.1 | done | 3.405 | 0.496 | 0.521 | 0.002 |
+| | | note: best Muon LR is at the edge of the grid | | | | |
+wrote 6 seed jobs to jobs/seeds_pb1.0_[0..2].txt
+2026-11-15 22:05:08 stage 3: launching seed runs
+2026-11-15 22:11:12 seeds: 0/12 runs finished
+2026-11-15 22:16:16 seeds: 0/12 runs finished
+2026-11-15 22:21:20 seeds: 0/12 runs finished
+2026-11-15 22:26:24 seeds: 0/12 runs finished
+2026-11-15 22:31:27 seeds: 0/12 runs finished
+2026-11-15 22:36:31 seeds: 0/12 runs finished
+2026-11-15 22:41:35 seeds: 0/12 runs finished
+2026-11-15 22:46:39 seeds: 0/12 runs finished
+2026-11-15 22:51:43 seeds: 0/12 runs finished
+2026-11-15 22:56:47 seeds: 0/12 runs finished
+2026-11-15 23:01:51 seeds: 0/12 runs finished
+2026-11-15 23:06:55 seeds: 0/12 runs finished
+2026-11-15 23:11:59 seeds: 0/12 runs finished
+2026-11-15 23:17:03 seeds: 0/12 runs finished
+2026-11-15 23:22:07 seeds: 0/12 runs finished
+2026-11-15 23:27:12 seeds: 0/12 runs finished
+2026-11-15 23:32:15 seeds: 0/12 runs finished
+2026-11-15 23:37:19 seeds: 0/12 runs finished
+2026-11-15 23:42:24 seeds: 0/12 runs finished
+2026-11-15 23:47:28 seeds: 0/12 runs finished
+2026-11-15 23:52:32 seeds: 0/12 runs finished
+2026-11-15 23:57:36 seeds: 0/12 runs finished
+2026-11-16 00:02:40 seeds: 8/12 runs finished
+2026-11-16 00:07:44 seeds: 8/12 runs finished
+2026-11-16 00:12:48 seeds: 8/12 runs finished
+2026-11-16 00:17:52 seeds: 12/12 runs finished
+2026-11-16 00:17:53 stage 4: pulling all checkpoints to tiamat
+2026-11-16 00:21:12 checkpoint verification: 0 runs with problems
+## 50% bursty / 50% non-bursty training
+
+### Learning-rate sweep (seed 0)
+
+| optimizer | lr | status | final train loss | final ICL (2-way) | peak ICL (2-way) | final IWL |
+|---|---|---|---|---|---|---|
+| AdamW | 3e-05 | done | 0.066 | 0.506 | 0.519 | 0.970 |
+| AdamW | 0.0001 | done | 0.053 | 0.505 | 0.518 | 0.967 |
+| AdamW | 0.0003 **(best)** | done | 0.050 | 0.499 | 0.518 | 0.972 |
+| AdamW | 0.001 | done | 0.090 | 0.714 | 0.801 | 0.958 |
+| AdamW | 0.003 | done | 0.154 | 0.508 | 0.519 | 0.927 |
+| SGD+momentum | 0.001 | done | 0.045 | 0.502 | 0.518 | 0.981 |
+| SGD+momentum | 0.003 | incomplete | 0.039 | 0.497 | 0.518 | 0.979 |
+| SGD+momentum | 0.01 **(best)** | done | 0.042 | 0.485 | 0.518 | 0.980 |
+| SGD+momentum | 0.03 | done | 0.059 | 0.520 | 0.530 | 0.970 |
+| SGD+momentum | 0.1 | done | 0.102 | 0.512 | 0.523 | 0.967 |
+| SGD+momentum | 0.3 | done | 4.593 | 0.491 | 0.521 | 0.100 |
+| SGD+momentum | 1 | done | 4.974 | 0.495 | 0.525 | 0.033 |
+| Muon | 0.0003 **(best)** | done | 0.032 | 0.486 | 0.518 | 0.987 |
+| Muon | 0.001 | incomplete | 0.041 | 0.493 | 0.518 | 0.977 |
+| Muon | 0.003 | done | 0.047 | 0.501 | 0.518 | 0.967 |
+| Muon | 0.01 | done | 0.051 | 0.514 | 0.524 | 0.977 |
+| Muon | 0.03 | done | 0.053 | 0.505 | 0.518 | 0.985 |
+| Muon | 0.1 | done | 1.066 | 0.499 | 0.526 | 0.498 |
+| | | note: best Muon LR is at the edge of the grid | | | | |
+
+### Best LR per optimizer, across seeds (mean, min to max)
+
+| optimizer | lr | seeds | final train loss | peak ICL | step of peak ICL | final ICL | final IWL | final override (follows context) |
+|---|---|---|---|---|---|---|---|---|
+| AdamW | 0.0003 | 3 | 0.047 (0.045 to 0.050) | 0.521 (0.518 to 0.525) | 0, 51500, 68500 | 0.504 (0.499 to 0.508) | 0.977 (0.972 to 0.981) | 0.000 (0.000 to 0.000) |
+| SGD+momentum | 0.01 | 3 | 0.043 (0.041 to 0.046) | 0.524 (0.518 to 0.537) | 0, 1500, 27500 | 0.489 (0.485 to 0.497) | 0.979 (0.973 to 0.984) | 0.000 (0.000 to 0.000) |
+| Muon | 0.0003 | 1 | 0.032 (0.032 to 0.032) | 0.518 (0.518 to 0.518) | 0 | 0.486 (0.486 to 0.486) | 0.987 (0.987 to 0.987) | 0.000 (0.000 to 0.000) |
+## 100% bursty training
+
+### Learning-rate sweep (seed 0)
+
+| optimizer | lr | status | final train loss | final ICL (2-way) | peak ICL (2-way) | final IWL |
+|---|---|---|---|---|---|---|
+| AdamW | 3e-05 | done | 0.022 | 0.517 | 0.523 | 0.308 |
+| AdamW | 0.0001 **(best)** | done | 0.016 | 0.840 | 0.858 | 0.110 |
+| AdamW | 0.0003 | done | 0.031 | 0.960 | 0.963 | 0.020 |
+| AdamW | 0.001 | done | 0.042 | 0.885 | 0.933 | 0.038 |
+| AdamW | 0.003 | done | 0.471 | 0.759 | 0.816 | 0.037 |
+| SGD+momentum | 0.001 **(best)** | done | 0.015 | 0.758 | 0.770 | 0.148 |
+| SGD+momentum | 0.003 | incomplete | 0.027 | 0.951 | 0.963 | 0.015 |
+| SGD+momentum | 0.01 | done | 0.035 | 0.967 | 0.968 | 0.009 |
+| SGD+momentum | 0.03 | done | 0.036 | 0.930 | 0.937 | 0.022 |
+| SGD+momentum | 0.1 | done | 4.026 | 0.495 | 0.672 | 0.002 |
+| SGD+momentum | 0.3 | done | 1.609 | 0.496 | 0.527 | 0.363 |
+| SGD+momentum | 1 | done | 5.389 | 0.504 | 0.527 | 0.012 |
+| | | note: best SGD+momentum LR is at the edge of the grid | | | | |
+| Muon | 0.0003 **(best)** | done | 0.016 | 0.944 | 0.952 | 0.047 |
+| Muon | 0.001 | incomplete | 0.028 | 0.972 | 0.979 | 0.010 |
+| Muon | 0.003 | done | 0.029 | 0.972 | 0.984 | 0.010 |
+| Muon | 0.01 | done | 0.075 | 0.547 | 0.864 | 0.030 |
+| Muon | 0.03 | done | 0.491 | 0.510 | 0.525 | 0.004 |
+| Muon | 0.1 | done | 3.405 | 0.496 | 0.521 | 0.002 |
+| | | note: best Muon LR is at the edge of the grid | | | | |
+
+### Best LR per optimizer, across seeds (mean, min to max)
+
+| optimizer | lr | seeds | final train loss | peak ICL | step of peak ICL | final ICL | final IWL | final override (follows context) |
+|---|---|---|---|---|---|---|---|---|
+| AdamW | 0.0001 | 3 | 0.016 (0.016 to 0.017) | 0.836 (0.809 to 0.858) | 99500, 100000, 96500 | 0.827 (0.809 to 0.840) | 0.134 (0.110 to 0.151) | 0.175 (0.155 to 0.216) |
+| SGD+momentum | 0.001 | 1 | 0.015 (0.015 to 0.015) | 0.770 (0.770 to 0.770) | 98500 | 0.758 (0.758 to 0.758) | 0.148 (0.148 to 0.148) | 0.054 (0.054 to 0.054) |
+| Muon | 0.0003 | 1 | 0.016 (0.016 to 0.016) | 0.952 (0.952 to 0.952) | 98500 | 0.944 (0.944 to 0.944) | 0.047 (0.047 to 0.047) | 0.657 (0.657 to 0.657) |
+2026-11-16 00:21:12 PIPELINE_DONE

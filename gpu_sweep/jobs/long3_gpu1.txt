@@ -1,0 +1,2 @@
+pb1.0_adamw_lr1e-3 --opt adamw --lr 1e-3 --p_bursty 1.0 --steps 1000000 --ckpt_every 10000
+pb0.5_adamw_lr1e-3 --opt adamw --lr 1e-3 --p_bursty 0.5 --steps 1000000 --ckpt_every 10000

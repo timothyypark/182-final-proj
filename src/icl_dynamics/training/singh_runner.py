@@ -91,7 +91,8 @@ def singh_train(config, resume=None, run_dir=None):
 
     eval_seed = config["seeds"]["evaluation"]
     eval_count = config["evaluation"]["episodes"]
-    bank_file = singh_bank_path(data, "val", eval_seed, eval_count)
+    bank_split = "drawer" if data.has_drawer_split else "val"
+    bank_file = singh_bank_path(data, bank_split, eval_seed, eval_count)
     singh_bank, bank_hash = load_singh_bank(bank_file, data)
 
     directory = Path(run_dir) if run_dir else run_directory(config)
@@ -111,7 +112,8 @@ def _singh_train(config, data, features_tensor, singh_bank, bank_hash, directory
     n_labels = data.n_labels
     model, bundle = singh_initialize(config, n_labels, device)
 
-    sampler = SinghSampler(features_tensor, data.classes["train"], data.labels, data.T, device)
+    train_exemplar_ids = data.drawer_exemplars["train"] if data.drawer_exemplars else None
+    sampler = SinghSampler(features_tensor, data.classes["train"], data.labels, data.T, device, train_exemplar_ids)
     gen = torch.Generator(device=device)
     gen.manual_seed(config["seeds"]["data"])
 

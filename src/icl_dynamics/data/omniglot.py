@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 from icl_dynamics.config import digest
-from .splits import make_split
+from .splits import make_split, make_drawer_alpha_split
 
 ARCHIVES = {
     "images_background": "ad41ab679c8b5d90b271ef46be6987cc81211774a695c29dcc5367b2b26ee640",
@@ -50,7 +50,14 @@ def _validate_augment(config):
 
 
 def split_path(config):
-    key = {"counts": config["counts"], "seed": config["split_seed"]}
+    if config.get("split_mode") == "drawer_alpha":
+        key = {
+            "split_mode": "drawer_alpha",
+            "drawer_seed": config["drawer_seed"],
+            "drawer_counts": config["drawer_counts"],
+        }
+    else:
+        key = {"counts": config["counts"], "seed": config["split_seed"]}
     if "augment" in config:
         key["augment"] = config["augment"]
     return Path(config["root"]) / ("split_" + digest(key)[:16])
@@ -127,23 +134,54 @@ def prepare(config):
     index = json.loads(index_path.read_text())
     if file_hash(image_path) != index["images_sha256"]:
         raise ValueError("Processed image checksum mismatch")
-    assignment, labels = make_split(config["counts"], config["split_seed"])
-    records = [
-        dict(
-            row,
-            split=assignment[row["global_class_id"]],
-            global_train_label=labels.get(row["global_class_id"]),
+
+    if config.get("split_mode") == "drawer_alpha":
+        assignment, labels, drawer_splits, heldout_alphabets = (
+            make_drawer_alpha_split(
+                index["records"],
+                config["drawer_seed"],
+                tuple(config["drawer_counts"]),
+            )
         )
-        for row in index["records"]
-    ]
-    manifest = dict(
-        schema=1,
-        counts=config["counts"],
-        split_seed=config["split_seed"],
-        archives=ARCHIVES,
-        images_sha256=index["images_sha256"],
-        records=records,
-    )
+        records = [
+            dict(
+                row,
+                split=assignment[row["global_class_id"]],
+                global_train_label=labels.get(row["global_class_id"]),
+            )
+            for row in index["records"]
+        ]
+        drawer_splits_str = {str(k): v for k, v in drawer_splits.items()}
+        manifest = dict(
+            schema=2,
+            split_mode="drawer_alpha",
+            drawer_seed=config["drawer_seed"],
+            drawer_counts=config["drawer_counts"],
+            heldout_alphabets=heldout_alphabets,
+            drawer_splits=drawer_splits_str,
+            archives=ARCHIVES,
+            images_sha256=index["images_sha256"],
+            records=records,
+        )
+    else:
+        assignment, labels = make_split(config["counts"], config["split_seed"])
+        records = [
+            dict(
+                row,
+                split=assignment[row["global_class_id"]],
+                global_train_label=labels.get(row["global_class_id"]),
+            )
+            for row in index["records"]
+        ]
+        manifest = dict(
+            schema=1,
+            counts=config["counts"],
+            split_seed=config["split_seed"],
+            archives=ARCHIVES,
+            images_sha256=index["images_sha256"],
+            records=records,
+        )
+
     if "augment" in config:
         manifest["augment"] = config["augment"]
     path = split_path(config)
@@ -159,14 +197,30 @@ class Dataset:
         self.config = config
         self.path = split_path(config)
         self.manifest = json.loads((self.path / "manifest.json").read_text())
-        if self.manifest["counts"] != config["counts"] or self.manifest["split_seed"] != config["split_seed"]:
-            raise ValueError("Dataset manifest does not match the requested split")
+        self.has_drawer_split = self.manifest.get("split_mode") == "drawer_alpha"
+
+        if self.has_drawer_split:
+            if (
+                self.manifest["drawer_seed"] != config["drawer_seed"]
+                or self.manifest["drawer_counts"] != config["drawer_counts"]
+            ):
+                raise ValueError("Dataset manifest does not match the requested drawer split")
+        else:
+            if self.manifest["counts"] != config["counts"] or self.manifest["split_seed"] != config["split_seed"]:
+                raise ValueError("Dataset manifest does not match the requested split")
+
         if file_hash(Path(config["root"]) / "images.npy") != self.manifest["images_sha256"]:
             raise ValueError("Processed image checksum mismatch; rerun data preparation")
         self.split_hash = digest(self.manifest)
         self.images = np.load(Path(config["root"]) / "images.npy", mmap_mode="r")
         self.T = _validate_augment(config)
-        base_classes = {s: [] for s in ("train", "val", "test")}
+
+        if self.has_drawer_split:
+            split_names = ("train", "icl_heldout")
+        else:
+            split_names = ("train", "val", "test")
+
+        base_classes = {s: [] for s in split_names}
         base_labels = {}
         for row in self.manifest["records"][::20]:
             cid = row["global_class_id"]
@@ -177,7 +231,7 @@ class Dataset:
             self.classes = base_classes
             self.labels = base_labels
         else:
-            self.classes = {s: [] for s in ("train", "val", "test")}
+            self.classes = {s: [] for s in split_names}
             self.labels = {}
             for split, cids in base_classes.items():
                 for cid in cids:
@@ -192,9 +246,21 @@ class Dataset:
             self._base_to_variants = {}
             for split, vcids in self.classes.items():
                 pool = np.asarray(vcids)
+                if len(pool) == 0:
+                    self._base_arrays[split] = np.array([], dtype=np.int64)
+                    self._base_to_variants[split] = {}
+                    continue
                 bases = np.unique(pool // self.T)
                 self._base_arrays[split] = bases
                 mapping = {}
                 for b in bases:
                     mapping[int(b)] = pool[pool // self.T == b]
                 self._base_to_variants[split] = mapping
+
+        self.drawer_exemplars = None
+        if self.has_drawer_split:
+            self.drawer_exemplars = {"train": {}, "val": {}}
+            for cid_str, splits in self.manifest["drawer_splits"].items():
+                cid = int(cid_str)
+                for ds in ("train", "val"):
+                    self.drawer_exemplars[ds][cid] = splits[ds]

@@ -165,19 +165,214 @@ def _sample_flip(data, rng):
     )
 
 
+def _drawer_exemplar_pool(data, vcid, drawer_split):
+    T = data.T
+    base = vcid // T if T > 1 else vcid
+    return data.drawer_exemplars[drawer_split][base]
+
+
+def _sample_drawer_icl_heldout(data, rng, split):
+    T = data.T
+    if T > 1:
+        bases = data._base_arrays[split]
+        b2v = data._base_to_variants[split]
+    else:
+        pool = np.array(data.classes[split])
+        bases = pool
+        b2v = {int(c): np.array([c]) for c in pool}
+
+    a, b = _choose_distinct_bases_2(bases, b2v, rng, T)
+    perm = rng.permutation(2).tolist()
+    mapping = {a: perm[0], b: perm[1]}
+
+    order = [a, b]
+    rng.shuffle(order)
+    ctx1, ctx2 = order
+    query = int(rng.choice([a, b]))
+
+    e_query = int(rng.integers(0, 20))
+    e_ctx1 = _draw_exemplar_distinct(rng, 20, e_query) if ctx1 == query else int(rng.integers(0, 20))
+    e_ctx2 = _draw_exemplar_distinct(rng, 20, e_query) if ctx2 == query else int(rng.integers(0, 20))
+
+    return _make_record(
+        [ctx1, ctx2, query],
+        [e_ctx1, e_ctx2, e_query],
+        [mapping[ctx1], mapping[ctx2]],
+        mapping[query],
+        candidates=sorted(perm),
+        memorized=data.labels.get(query),
+    )
+
+
+def _draw_exemplar_distinct(rng, pool_size, exclude):
+    e = int(rng.integers(0, pool_size - 1))
+    return e + 1 if e >= exclude else e
+
+
+def _draw_from_pool_distinct(rng, pool, exclude):
+    alternatives = [e for e in pool if e != exclude]
+    return int(rng.choice(alternatives))
+
+
+def _sample_drawer_icl_known(data, rng):
+    T = data.T
+    if T > 1:
+        bases = data._base_arrays["train"]
+        b2v = data._base_to_variants["train"]
+    else:
+        pool = np.array(data.classes["train"])
+        bases = pool
+        b2v = {int(c): np.array([c]) for c in pool}
+
+    a, b = _choose_distinct_bases_2(bases, b2v, rng, T)
+    perm = rng.permutation(2).tolist()
+    mapping = {a: perm[0], b: perm[1]}
+
+    order = [a, b]
+    rng.shuffle(order)
+    ctx1, ctx2 = order
+    query = int(rng.choice([a, b]))
+
+    pool_q = _drawer_exemplar_pool(data, query, "val")
+    e_query = int(rng.choice(pool_q))
+
+    if ctx1 == query:
+        e_ctx1 = _draw_from_pool_distinct(rng, pool_q, e_query)
+    else:
+        e_ctx1 = int(rng.choice(_drawer_exemplar_pool(data, ctx1, "val")))
+    if ctx2 == query:
+        e_ctx2 = _draw_from_pool_distinct(rng, pool_q, e_query)
+    else:
+        e_ctx2 = int(rng.choice(_drawer_exemplar_pool(data, ctx2, "val")))
+
+    return _make_record(
+        [ctx1, ctx2, query],
+        [e_ctx1, e_ctx2, e_query],
+        [mapping[ctx1], mapping[ctx2]],
+        mapping[query],
+        candidates=sorted(perm),
+        memorized=data.labels.get(query),
+    )
+
+
+def _sample_drawer_iwl(data, rng, drawer_split):
+    T = data.T
+    if T > 1:
+        bases = data._base_arrays["train"]
+        b2v = data._base_to_variants["train"]
+    else:
+        pool = np.array(data.classes["train"])
+        bases = pool
+        b2v = {int(c): np.array([c]) for c in pool}
+
+    q, c1, c2 = _choose_3_distinct_bases(bases, b2v, rng, T)
+    order = [c1, c2]
+    rng.shuffle(order)
+
+    e = [
+        int(rng.choice(_drawer_exemplar_pool(data, order[0], drawer_split))),
+        int(rng.choice(_drawer_exemplar_pool(data, order[1], drawer_split))),
+        int(rng.choice(_drawer_exemplar_pool(data, q, drawer_split))),
+    ]
+
+    return _make_record(
+        [order[0], order[1], q],
+        e,
+        [data.labels[order[0]], data.labels[order[1]]],
+        data.labels[q],
+    )
+
+
+def _sample_drawer_ciwl(data, rng, drawer_split):
+    T = data.T
+    if T > 1:
+        bases = data._base_arrays["train"]
+        b2v = data._base_to_variants["train"]
+    else:
+        pool = np.array(data.classes["train"])
+        bases = pool
+        b2v = {int(c): np.array([c]) for c in pool}
+
+    q, c1, c2 = _choose_3_distinct_bases(bases, b2v, rng, T)
+    ctx_classes = [c1, c2]
+    rng.shuffle(ctx_classes)
+
+    e = [
+        int(rng.choice(_drawer_exemplar_pool(data, ctx_classes[0], drawer_split))),
+        int(rng.choice(_drawer_exemplar_pool(data, ctx_classes[1], drawer_split))),
+        int(rng.choice(_drawer_exemplar_pool(data, q, drawer_split))),
+    ]
+
+    ctx_labels = [data.labels[ctx_classes[0]], data.labels[ctx_classes[1]]]
+    carry_idx = int(rng.integers(0, 2))
+    ctx_labels[carry_idx] = data.labels[q]
+
+    return _make_record(
+        [ctx_classes[0], ctx_classes[1], q],
+        e,
+        ctx_labels,
+        data.labels[q],
+        candidates=sorted(set(ctx_labels)),
+    )
+
+
+def _sample_drawer_flip(data, rng, drawer_split):
+    T = data.T
+    if T > 1:
+        bases = data._base_arrays["train"]
+        b2v = data._base_to_variants["train"]
+    else:
+        pool = np.array(data.classes["train"])
+        bases = pool
+        b2v = {int(c): np.array([c]) for c in pool}
+
+    a, b = _choose_distinct_bases_2(bases, b2v, rng, T)
+    order = [a, b]
+    rng.shuffle(order)
+    ctx1, ctx2 = order
+    query = int(rng.choice([a, b]))
+
+    e = [
+        int(rng.choice(_drawer_exemplar_pool(data, ctx1, drawer_split))),
+        int(rng.choice(_drawer_exemplar_pool(data, ctx2, drawer_split))),
+        int(rng.choice(_drawer_exemplar_pool(data, query, drawer_split))),
+    ]
+
+    flipped = {a: data.labels[b], b: data.labels[a]}
+
+    return _make_record(
+        [ctx1, ctx2, query],
+        e,
+        [flipped[ctx1], flipped[ctx2]],
+        flipped[query],
+        candidates=sorted([data.labels[a], data.labels[b]]),
+        memorized=data.labels[query],
+    )
+
+
 def singh_bank_path(data, split, seed, count):
     return data.path / "singh_banks" / f"{split}_{seed}_{count}.json"
 
 
 def make_singh_bank(data, split, seed, count):
-    modes = {
-        "icl_singh": lambda rng: _sample_icl(data, rng, "train"),
-        "iwl": lambda rng: _sample_iwl(data, rng),
-        "ciwl": lambda rng: _sample_ciwl(data, rng),
-        "flip": lambda rng: _sample_flip(data, rng),
-    }
-    if data.classes.get(split):
-        modes["icl_heldout"] = lambda rng: _sample_icl(data, rng, split)
+    if getattr(data, "has_drawer_split", False) and split == "drawer":
+        modes = {
+            "icl_heldout": lambda rng: _sample_drawer_icl_heldout(data, rng, "icl_heldout"),
+            "icl_known": lambda rng: _sample_drawer_icl_known(data, rng),
+            "iwl_train": lambda rng: _sample_drawer_iwl(data, rng, "train"),
+            "iwl_val": lambda rng: _sample_drawer_iwl(data, rng, "val"),
+            "ciwl_val": lambda rng: _sample_drawer_ciwl(data, rng, "val"),
+            "flip_val": lambda rng: _sample_drawer_flip(data, rng, "val"),
+        }
+    else:
+        modes = {
+            "icl_singh": lambda rng: _sample_icl(data, rng, "train"),
+            "iwl": lambda rng: _sample_iwl(data, rng),
+            "ciwl": lambda rng: _sample_ciwl(data, rng),
+            "flip": lambda rng: _sample_flip(data, rng),
+        }
+        if data.classes.get(split):
+            modes["icl_heldout"] = lambda rng: _sample_icl(data, rng, split)
 
     banks = {}
     for mode_index, (mode, sampler) in enumerate(sorted(modes.items())):

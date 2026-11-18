@@ -1,0 +1,41 @@
+extends:
+  - ../datasets/omniglot_drawer_alpha_aug8.yaml
+  - ../models/singh_attn2l_64d.yaml
+  - ../optimizers/adamw.yaml
+experiment: drawer_bursty50
+optimizer:
+  lr: 0.00001
+  weight_decay: 0.0
+  control:
+    lr: 0.00001
+    betas: [0.9, 0.999]
+    eps: 0.00000001
+    weight_decay: 0.0
+seeds:
+  initialization: 0
+  data: 0
+  evaluation: 31415
+  test: 92653
+training:
+  style: singh
+  max_steps: 625000
+  batch_size: 32
+  accumulation_steps: 1
+  p_bursty: 0.5
+  nonbursty: no_support
+  warmup_steps: 0
+  schedule: constant
+  gradient_clip_norm: 1.0e+10
+  precision: fp32
+  device: cuda
+  threads: 1
+  deterministic: false
+  log_every: 1000
+  eval_every_sequences: 100000
+  checkpoint_every: 0
+  checkpoint_early: []
+evaluation:
+  style: singh
+  episodes: 5000
+  batch_size: 256
+output_root: runs

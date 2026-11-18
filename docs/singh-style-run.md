@@ -129,7 +129,7 @@ Source: paper ([arXiv v2](https://arxiv.org/html/2503.05631v2)) and the authors'
    (constant LR makes extension exact; checkpoint steps are absolute and log-spaced).
 4. **ICL evaluators:** both Singh's (`icl_singh`, training classes relabelled {0, 1}) and held-out (`icl_heldout`).
 5. **Optimizer scope (option A):** the compared optimizer acts only on the 8 attention q/k/v/o matrices (q, k, v as
-   separate matrices); everything else uses control Adam lr 1e-5.
+   separate matrices); everything else uses control Adam lr 3e-4 (the experiment YAMLs say 1e-5, but the launcher merges `configs/optimizers/*.yaml` on top, so every run used 3e-4).
 6. **LR selection:** lowest mean training loss over the final 10k steps, non-diverged runs only, chosen per
    (optimizer, burstiness); grid extended if the winner is at an edge.
 7. **Burstiness:** 50% and 100% now; 90% possibly later. Non-bursty = both context classes differ from the query class.

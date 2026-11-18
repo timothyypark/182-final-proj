@@ -20,7 +20,7 @@ from .cli import _run_status
 
 OPTIMIZERS = ["adamw", "sgd_momentum", "muon"]
 EXPERIMENTS = ["singh_bursty100", "singh_bursty50"]
-EXTRA_EXPERIMENTS = ["singh4l_bursty100", "singh4l_bursty50"]  # jobs-file stage only
+EXTRA_EXPERIMENTS = ["singh4l_bursty100", "singh4l_bursty50", "drawer_bursty50"]  # jobs-file stage only
 LR_GRIDS = {
     # Extended downward after the first sweep put 4 of 6 winners at the low edge (2026-11-16).
     "adamw": [3e-7, 1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3],

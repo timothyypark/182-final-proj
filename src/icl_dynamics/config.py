@@ -36,8 +36,13 @@ def load_config(path, stack=()):
 
 def validate(config):
     d, m, t = config["dataset"], config["model"], config["training"]
-    if sum(d["counts"]) != 1623 or d["counts"][0] < 4:
-        raise ValueError("Split counts must sum to 1623")
+    if d.get("split_mode") == "drawer_alpha":
+        dc = d.get("drawer_counts", [])
+        if len(dc) != 2 or sum(dc) != 20 or any(n < 0 for n in dc):
+            raise ValueError("drawer_counts must be 2 non-negative ints summing to 20")
+    else:
+        if sum(d["counts"]) != 1623 or d["counts"][0] < 4:
+            raise ValueError("Split counts must sum to 1623")
     if m["width"] % m["heads"] or m["width"] % 2:
         raise ValueError("Width must be even and divisible by heads")
     if min(t["batch_size"], t["accumulation_steps"], t["max_steps"]) < 1:

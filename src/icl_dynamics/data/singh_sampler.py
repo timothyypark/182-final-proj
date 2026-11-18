@@ -17,9 +17,10 @@ class SinghSampler:
     train_vcids: sorted list of train virtual class IDs
     labels: dict vcid -> label
     T: number of transforms per base class
+    train_exemplar_ids: optional dict base_cid -> list of allowed exemplar ids
     """
 
-    def __init__(self, features_tensor, train_vcids, labels, T, device):
+    def __init__(self, features_tensor, train_vcids, labels, T, device, train_exemplar_ids=None):
         self.device = device
         self.T = T
         self.n_exemplars = 20
@@ -49,6 +50,17 @@ class SinghSampler:
         self.base_vcid_table = base_vcid_table
         self.base_count = base_count
         self.base_idx_map = base_idx_map
+
+        if train_exemplar_ids is not None:
+            n_allowed = len(next(iter(train_exemplar_ids.values())))
+            self.n_drawer_exemplars = n_allowed
+            exemplar_table = torch.zeros(self.n_bases, n_allowed, dtype=torch.long, device=device)
+            for b_int, bi in base_idx_map.items():
+                eids = train_exemplar_ids[b_int]
+                exemplar_table[bi] = torch.tensor(eids, dtype=torch.long, device=device)
+            self.exemplar_table = exemplar_table
+        else:
+            self.exemplar_table = None
 
     def sample_batch(self, batch_size, p_bursty, gen):
         """Sample a batch of Singh-style 2-pair sequences.
@@ -99,9 +111,23 @@ class SinghSampler:
         q_base = query_vcids // self.T
         q_t = query_vcids % self.T
 
-        ctx1_exemplar = torch.randint(0, self.n_exemplars, (batch_size,), generator=gen, device=self.device)
-        ctx2_exemplar = torch.randint(0, self.n_exemplars, (batch_size,), generator=gen, device=self.device)
-        q_exemplar = torch.randint(0, self.n_exemplars, (batch_size,), generator=gen, device=self.device)
+        if self.exemplar_table is not None:
+            ctx1_base_idx_pre = torch.where(is_bursty, query_base_idx, dist1_base_idx)
+            ctx2_base_idx_pre = torch.where(is_bursty, dist1_base_idx, dist2_base_idx)
+            final_ctx1_base_idx = torch.where(swap, ctx2_base_idx_pre, ctx1_base_idx_pre)
+            final_ctx2_base_idx = torch.where(swap, ctx1_base_idx_pre, ctx2_base_idx_pre)
+
+            draw1 = torch.randint(0, self.n_drawer_exemplars, (batch_size,), generator=gen, device=self.device)
+            draw2 = torch.randint(0, self.n_drawer_exemplars, (batch_size,), generator=gen, device=self.device)
+            draw_q = torch.randint(0, self.n_drawer_exemplars, (batch_size,), generator=gen, device=self.device)
+
+            ctx1_exemplar = self.exemplar_table[final_ctx1_base_idx, draw1]
+            ctx2_exemplar = self.exemplar_table[final_ctx2_base_idx, draw2]
+            q_exemplar = self.exemplar_table[query_base_idx, draw_q]
+        else:
+            ctx1_exemplar = torch.randint(0, self.n_exemplars, (batch_size,), generator=gen, device=self.device)
+            ctx2_exemplar = torch.randint(0, self.n_exemplars, (batch_size,), generator=gen, device=self.device)
+            q_exemplar = torch.randint(0, self.n_exemplars, (batch_size,), generator=gen, device=self.device)
 
         ctx1_feat = self.features[ctx1_base, ctx1_t, ctx1_exemplar]
         ctx2_feat = self.features[ctx2_base, ctx2_t, ctx2_exemplar]

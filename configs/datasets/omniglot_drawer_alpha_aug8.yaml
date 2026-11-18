@@ -1,0 +1,9 @@
+dataset:
+  name: omniglot_drawer_alpha_aug8
+  root: data/omniglot
+  split_mode: drawer_alpha
+  drawer_seed: 42
+  drawer_counts: [14, 6]
+  augment:
+    rotations: [0, 1, 2, 3]
+    flip: true

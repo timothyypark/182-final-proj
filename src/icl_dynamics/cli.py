@@ -397,12 +397,16 @@ def main(argv=None):
             )
         elif args.command == "make-eval-banks":
             data = Dataset(config["dataset"])
-            for split, seed in [("val", config["seeds"]["evaluation"]), ("test", config["seeds"]["test"])]:
-                if _is_singh(config):
-                    from .data.singh_eval_banks import make_singh_bank
-                    print(make_singh_bank(data, split, seed, config["evaluation"]["episodes"]))
-                else:
-                    print(make_bank(data, split, seed, config["evaluation"]["episodes"]))
+            if _is_singh(config) and data.has_drawer_split:
+                from .data.singh_eval_banks import make_singh_bank
+                print(make_singh_bank(data, "drawer", config["seeds"]["evaluation"], config["evaluation"]["episodes"]))
+            else:
+                for split, seed in [("val", config["seeds"]["evaluation"]), ("test", config["seeds"]["test"])]:
+                    if _is_singh(config):
+                        from .data.singh_eval_banks import make_singh_bank
+                        print(make_singh_bank(data, split, seed, config["evaluation"]["episodes"]))
+                    else:
+                        print(make_bank(data, split, seed, config["evaluation"]["episodes"]))
         else:
             if _is_singh(config):
                 from .training.singh_runner import singh_train
@@ -497,8 +501,11 @@ def main(argv=None):
 
         config = load_config(args.config)
         data = Dataset(config["dataset"])
-        for split, seed in [("val", config["seeds"]["evaluation"]), ("test", config["seeds"]["test"])]:
-            print(make_singh_bank(data, split, seed, config["evaluation"]["episodes"]))
+        if data.has_drawer_split:
+            print(make_singh_bank(data, "drawer", config["seeds"]["evaluation"], config["evaluation"]["episodes"]))
+        else:
+            for split, seed in [("val", config["seeds"]["evaluation"]), ("test", config["seeds"]["test"])]:
+                print(make_singh_bank(data, split, seed, config["evaluation"]["episodes"]))
 
     elif args.command == "singh-train":
         from .training.singh_runner import singh_train, SinghDivergedError, DIVERGED_EXIT_CODE

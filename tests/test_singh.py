@@ -850,3 +850,99 @@ def test_jobs_file_stage_dry_run(tmp_path, monkeypatch):
     monkeypatch.chdir(Path(__file__).resolve().parents[1])
     plan = run_launcher("jobs", jobs_file=str(path), n_gpus=2, dry_run=True, log_dir=tmp_path / "logs")
     assert [(j["optimizer"], j["lr"], j["seed"]) for j, _, _ in plan] == [("muon", 1e-3, 0), ("adamw", 3e-6, 2)]
+
+
+# =========================================================================
+# 14. Control-LR override
+# =========================================================================
+
+
+class TestControlLR:
+    def test_control_lr_overrides_param_group(self):
+        model = SinghClassifier({"width": 64, "heads": 8, "layers": 2}, n_labels=100)
+        cfg = load_config("configs/optimizers/adamw.yaml")["optimizer"]
+        cfg["control"]["lr"] = 1e-5
+        bundle = build_singh_optimizers(model, cfg)
+        control_opt = bundle.optimizers[1]
+        assert control_opt.param_groups[0]["lr"] == 1e-5
+
+    def test_control_lr_does_not_affect_treatment(self):
+        model = SinghClassifier({"width": 64, "heads": 8, "layers": 2}, n_labels=100)
+        cfg = load_config("configs/optimizers/adamw.yaml")["optimizer"]
+        cfg["lr"] = 1e-3
+        cfg["control"]["lr"] = 1e-5
+        bundle = build_singh_optimizers(model, cfg)
+        treatment_opt = bundle.optimizers[0]
+        assert treatment_opt.param_groups[0]["lr"] == 1e-3
+
+    def test_no_control_lr_preserves_run_dir(self, monkeypatch):
+        from icl_dynamics.singh_launcher import _resolve_run_dir
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        rd_before, _ = _resolve_run_dir("drawer_bursty50", "adamw", 1e-3, 0)
+        rd_after, _ = _resolve_run_dir("drawer_bursty50", "adamw", 1e-3, 0, control_lr=None)
+        assert rd_before == rd_after
+
+    def test_different_control_lr_different_run_dir(self, monkeypatch):
+        from icl_dynamics.singh_launcher import _resolve_run_dir
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        rd_a, _ = _resolve_run_dir("drawer_bursty50", "adamw", 1e-3, 0, control_lr=1e-4)
+        rd_b, _ = _resolve_run_dir("drawer_bursty50", "adamw", 1e-3, 0, control_lr=3e-4)
+        assert rd_a != rd_b
+
+    def test_control_lr_differs_from_default(self, monkeypatch):
+        from icl_dynamics.singh_launcher import _resolve_run_dir
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        rd_default, _ = _resolve_run_dir("drawer_bursty50", "adamw", 1e-3, 0)
+        rd_custom, _ = _resolve_run_dir("drawer_bursty50", "adamw", 1e-3, 0, control_lr=1e-5)
+        assert rd_default != rd_custom
+
+    def test_lr2d_jobs_32_unique_run_dirs(self, monkeypatch):
+        from icl_dynamics.singh_launcher import _build_file_jobs
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        jobs = _build_file_jobs("configs/drawer50_lr2d_jobs.json")
+        assert len(jobs) == 32
+        run_dirs = [str(j["run_dir"]) for j in jobs]
+        assert len(set(run_dirs)) == 32
+
+    def test_lr2d_jobs_all_have_control_lr(self, monkeypatch):
+        from icl_dynamics.singh_launcher import _build_file_jobs
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        jobs = _build_file_jobs("configs/drawer50_lr2d_jobs.json")
+        for job in jobs:
+            assert "control_lr" in job
+
+    def test_existing_jobs_unchanged(self, monkeypatch):
+        from icl_dynamics.singh_launcher import _build_file_jobs
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        jobs = _build_file_jobs("configs/drawer50_adamw_jobs.json")
+        for job in jobs:
+            assert "control_lr" not in job
+
+    def test_job_command_includes_control_lr(self):
+        from icl_dynamics.singh_launcher import _job_command
+        job = dict(experiment="drawer_bursty50", optimizer="adamw", lr=1e-3,
+                   seed=0, run_dir="/tmp/test", max_steps=100, control_lr=1e-4)
+        cmd = _job_command(job, "train")
+        assert "--control-lr" in cmd
+        idx = cmd.index("--control-lr")
+        assert cmd[idx + 1] == "0.0001"
+
+    def test_job_command_no_control_lr_when_absent(self):
+        from icl_dynamics.singh_launcher import _job_command
+        job = dict(experiment="drawer_bursty50", optimizer="adamw", lr=1e-3,
+                   seed=0, run_dir="/tmp/test", max_steps=100)
+        cmd = _job_command(job, "train")
+        assert "--control-lr" not in cmd
+
+    def test_job_label_includes_control_lr(self):
+        from icl_dynamics.singh_launcher import _job_label
+        job = dict(experiment="drawer_bursty50", optimizer="adamw", lr=1e-3,
+                   seed=0, control_lr=1e-4)
+        label = _job_label(job)
+        assert "clr" in label
+
+    def test_job_label_no_control_lr_when_absent(self):
+        from icl_dynamics.singh_launcher import _job_label
+        job = dict(experiment="drawer_bursty50", optimizer="adamw", lr=1e-3, seed=0)
+        label = _job_label(job)
+        assert "clr" not in label

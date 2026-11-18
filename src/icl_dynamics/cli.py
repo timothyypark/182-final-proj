@@ -346,6 +346,7 @@ def main(argv=None):
     p.add_argument("--max-steps", type=int)
     p.add_argument("--batch-size", type=int)
     p.add_argument("--lr", type=float)
+    p.add_argument("--control-lr", type=float, default=None)
     p.add_argument("--device", default=None)
 
     p = commands.add_parser("singh-resume", help="Resume a Singh-style training run")
@@ -522,6 +523,8 @@ def main(argv=None):
             config["training"]["batch_size"] = args.batch_size
         if args.lr is not None:
             config["optimizer"]["lr"] = args.lr
+        if args.control_lr is not None:
+            config["optimizer"]["control"]["lr"] = args.control_lr
         if args.device is not None:
             config["training"]["device"] = args.device
         config = validate(config)

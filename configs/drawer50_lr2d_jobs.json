@@ -1,0 +1,226 @@
+[
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 3e-05,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 0.0001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 0.0003,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 0.001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 3e-05,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 0.0001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 0.0003,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 0.001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 3e-05,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 0.0001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 0.0003,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 0.001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 3e-05,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 0.0001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 0.0003,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 0.001,
+  "seed": 0
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 3e-05,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 0.0001,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 0.0003,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "control_lr": 0.001,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 3e-05,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 0.0001,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 0.0003,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.0003,
+  "control_lr": 0.001,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 3e-05,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 0.0001,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 0.0003,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "control_lr": 0.001,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 3e-05,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 0.0001,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 0.0003,
+  "seed": 1
+ },
+ {
+  "experiment": "drawer_bursty50",
+  "optimizer": "adamw",
+  "lr": 0.003,
+  "control_lr": 0.001,
+  "seed": 1
+ }
+]

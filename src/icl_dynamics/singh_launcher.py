@@ -47,10 +47,12 @@ def _detect_gpus():
     return 0
 
 
-def _resolve_run_dir(experiment, optimizer, lr, seed):
+def _resolve_run_dir(experiment, optimizer, lr, seed, control_lr=None):
     config = load_config(f"configs/experiments/{experiment}.yaml")
     config = merge(config, load_config(f"configs/optimizers/{optimizer}.yaml"))
     config["optimizer"]["lr"] = lr
+    if control_lr is not None:
+        config["optimizer"]["control"]["lr"] = control_lr
     config["seeds"]["initialization"] = config["seeds"]["data"] = seed
     config = validate(config)
     return run_directory(config), config["training"]["max_steps"]
@@ -128,14 +130,19 @@ def _build_final_jobs(selection_path, seeds=(0, 1, 2)):
 
 
 def _build_file_jobs(jobs_file):
-    """Explicit job list, launched in file order: [{experiment, optimizer, lr, seed}, ...]."""
+    """Explicit job list, launched in file order: [{experiment, optimizer, lr, seed, control_lr?}, ...]."""
     jobs = []
     for spec in json.loads(Path(jobs_file).read_text()):
         if spec["experiment"] not in EXPERIMENTS + EXTRA_EXPERIMENTS or spec["optimizer"] not in OPTIMIZERS:
             sys.exit(f"ERROR: bad job spec {spec}")
-        run_dir, max_steps = _resolve_run_dir(spec["experiment"], spec["optimizer"], float(spec["lr"]), int(spec["seed"]))
-        jobs.append(dict(experiment=spec["experiment"], optimizer=spec["optimizer"], lr=float(spec["lr"]),
-                         seed=int(spec["seed"]), run_dir=run_dir, max_steps=max_steps))
+        control_lr = float(spec["control_lr"]) if "control_lr" in spec else None
+        run_dir, max_steps = _resolve_run_dir(spec["experiment"], spec["optimizer"], float(spec["lr"]),
+                                               int(spec["seed"]), control_lr=control_lr)
+        job = dict(experiment=spec["experiment"], optimizer=spec["optimizer"], lr=float(spec["lr"]),
+                   seed=int(spec["seed"]), run_dir=run_dir, max_steps=max_steps)
+        if control_lr is not None:
+            job["control_lr"] = control_lr
+        jobs.append(job)
     return jobs
 
 
@@ -149,7 +156,7 @@ def _job_command(job, action):
             "--run-dir", str(job["run_dir"]),
             "--max-steps", str(job["max_steps"]),
         ]
-    return base + [
+    cmd = base + [
         "singh-train",
         "--config", f"configs/experiments/{job['experiment']}.yaml",
         "--optimizer", job["optimizer"],
@@ -157,10 +164,16 @@ def _job_command(job, action):
         "--seed", str(job["seed"]),
         "--device", "cuda",
     ]
+    if "control_lr" in job:
+        cmd += ["--control-lr", str(job["control_lr"])]
+    return cmd
 
 
 def _job_label(job):
-    return f"{job['experiment']}_{job['optimizer']}_lr{job['lr']}_s{job['seed']}"
+    label = f"{job['experiment']}_{job['optimizer']}_lr{job['lr']}_s{job['seed']}"
+    if "control_lr" in job:
+        label += f"_clr{job['control_lr']}"
+    return label
 
 
 def run_launcher(stage, selection_json=None, jobs_file=None, n_gpus=None, jobs_per_gpu=6,

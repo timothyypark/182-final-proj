@@ -1,0 +1,5 @@
+{
+  "message": "Nonfinite loss at log interval ending step 552000",
+  "status": "diverged",
+  "step": 552000
+}

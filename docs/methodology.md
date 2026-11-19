@@ -1,3 +1,5 @@
+> **Historical:** this describes the original end-to-end ResNet design, not the setup used for the results. Start with `docs/OVERVIEW.md`.
+
 # Methodology and reference audit
 
 The implementation plan supplied by the user is preserved as `docs/implementation-plan.md`.

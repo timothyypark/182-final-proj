@@ -1,3 +1,5 @@
+> **Historical:** this describes the original end-to-end ResNet design, not the setup used for the results. Start with `docs/OVERVIEW.md`.
+
 # Omniglot ICL vs. IWL — Full Training Implementation Plan
 
 ## 1. Objective

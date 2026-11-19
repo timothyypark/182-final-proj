@@ -1,3 +1,5 @@
+> **Historical:** this describes the original end-to-end ResNet design, not the setup used for the results. Start with `docs/OVERVIEW.md`.
+
 # Setup verification
 
 Verified in the managed CPU environment using Python 3.12.14, PyTorch 2.9.1+cpu, and uv 0.13.5. This report describes bounded engineering checks, not completed research experiments.

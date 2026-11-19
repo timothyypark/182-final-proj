@@ -4,6 +4,8 @@ A PyTorch research implementation for comparing AdamW, momentum SGD, and Muon on
 
 ## Learning-rate study (ICL vs IWL): results, weights and docs
 
+**New to the project? Start with `docs/OVERVIEW.md`.** It covers the question, findings, history, and which docs are current.
+
 This study asks why learning rate changes in-context learning (ICL) versus in-weights learning (IWL). It uses the Singh-style setup: frozen ResNet18 features, a 2-layer attention-only transformer, and 2 context pairs.
 
 - **Model weights:** https://huggingface.co/Bnobvey/icl-lr-race-omniglot

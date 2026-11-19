@@ -2,6 +2,31 @@
 
 A PyTorch research implementation for comparing AdamW, momentum SGD, and Muon on Transformer attention/MLP matrices while training a shared AdamW-controlled visual encoder, embeddings, normalization parameters, and output head. The model uses original 105×105 Omniglot images, a jointly trained small ResNet, and a 17-token causal Transformer.
 
+## Learning-rate study (ICL vs IWL): results, weights and docs
+
+This study asks why learning rate changes in-context learning (ICL) versus in-weights learning (IWL). It uses the Singh-style setup: frozen ResNet18 features, a 2-layer attention-only transformer, and 2 context pairs.
+
+- **Model weights:** https://huggingface.co/Bnobvey/icl-lr-race-omniglot
+  - The full attention-LR × control-LR grid: 32 models, 40 checkpoints each (step 0 to 625k).
+  - Weights-only safetensors, plus each run's config and eval log.
+  - The model card shows how to load a checkpoint.
+- **Results write-up:** `docs/drawer-results.md`
+  - Experiment 1: attention-LR sweep.
+  - Experiment 2: attention LR × control LR grid.
+- **Race model:** `docs/race-model.md`, a minimal model fitted to the grid.
+- **Metrics and figures:** `results/drawer50/` (`figs/` 1-9).
+- **Configs:**
+  - `configs/experiments/drawer_bursty50.yaml`
+  - `configs/drawer50_adamw_jobs.json` (Experiment 1)
+  - `configs/drawer50_lr2d_jobs.json` (Experiment 2)
+- **Scripts:**
+  - `scripts/plot_drawer50.py`, `scripts/plot_lr2d.py`: figures.
+  - `scripts/eval_step0.py`, `scripts/eval_checkpoints.py`: checkpoint evals.
+  - `scripts/race_model.py`: the race model.
+  - `scripts/export_weights.py`: the Hugging Face export.
+- **How to run:** `docs/singh-runbook.md`. Use `--config configs/experiments/drawer_bursty50.yaml` when preparing data and building banks, and the job lists above with `singh-launch jobs`.
+- **Earlier optimizer study:** `docs/singh-results.md`.
+
 ## Install and prepare
 
 Requires Python 3.11–3.13 and `uv`. Run commands from the repository root:

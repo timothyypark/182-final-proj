@@ -1,0 +1,59 @@
+GPUs: 8 | Jobs per GPU: 6 | Total slots: 48
+  [skip] drawer_bursty50_adamw_lr0.0001_s0_clr0.0003 (complete)
+  [skip] drawer_bursty50_adamw_lr0.0003_s0_clr0.0003 (complete)
+  [skip] drawer_bursty50_adamw_lr0.001_s0_clr0.0003 (complete)
+  [skip] drawer_bursty50_adamw_lr0.003_s0_clr0.0003 (complete)
+  [skip] drawer_bursty50_adamw_lr0.0001_s1_clr0.0003 (complete)
+  [skip] drawer_bursty50_adamw_lr0.0003_s1_clr0.0003 (complete)
+  [skip] drawer_bursty50_adamw_lr0.001_s1_clr0.0003 (complete)
+  [skip] drawer_bursty50_adamw_lr0.003_s1_clr0.0003 (complete)
+>>> [GPU 0] train drawer_bursty50_adamw_lr0.0001_s0_clr3e-05
+>>> [GPU 1] train drawer_bursty50_adamw_lr0.0001_s0_clr0.0001
+>>> [GPU 2] train drawer_bursty50_adamw_lr0.0001_s0_clr0.001
+>>> [GPU 3] train drawer_bursty50_adamw_lr0.0003_s0_clr3e-05
+>>> [GPU 4] train drawer_bursty50_adamw_lr0.0003_s0_clr0.0001
+>>> [GPU 5] train drawer_bursty50_adamw_lr0.0003_s0_clr0.001
+>>> [GPU 6] train drawer_bursty50_adamw_lr0.001_s0_clr3e-05
+>>> [GPU 7] train drawer_bursty50_adamw_lr0.001_s0_clr0.0001
+>>> [GPU 0] train drawer_bursty50_adamw_lr0.001_s0_clr0.001
+>>> [GPU 1] train drawer_bursty50_adamw_lr0.003_s0_clr3e-05
+>>> [GPU 2] train drawer_bursty50_adamw_lr0.003_s0_clr0.0001
+>>> [GPU 3] train drawer_bursty50_adamw_lr0.003_s0_clr0.001
+>>> [GPU 4] train drawer_bursty50_adamw_lr0.0001_s1_clr3e-05
+>>> [GPU 5] train drawer_bursty50_adamw_lr0.0001_s1_clr0.0001
+>>> [GPU 6] train drawer_bursty50_adamw_lr0.0001_s1_clr0.001
+>>> [GPU 7] train drawer_bursty50_adamw_lr0.0003_s1_clr3e-05
+>>> [GPU 0] train drawer_bursty50_adamw_lr0.0003_s1_clr0.0001
+>>> [GPU 1] train drawer_bursty50_adamw_lr0.0003_s1_clr0.001
+>>> [GPU 2] train drawer_bursty50_adamw_lr0.001_s1_clr3e-05
+>>> [GPU 3] train drawer_bursty50_adamw_lr0.001_s1_clr0.0001
+>>> [GPU 4] train drawer_bursty50_adamw_lr0.001_s1_clr0.001
+>>> [GPU 5] train drawer_bursty50_adamw_lr0.003_s1_clr3e-05
+>>> [GPU 6] train drawer_bursty50_adamw_lr0.003_s1_clr0.0001
+>>> [GPU 7] train drawer_bursty50_adamw_lr0.003_s1_clr0.001
+  [done] drawer_bursty50_adamw_lr0.0003_s0_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0001_s0_clr0.0001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.001_s1_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0001_s1_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0003_s0_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0003_s1_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0001_s1_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.003_s1_clr0.0001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.003_s1_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.001_s0_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.001_s0_clr0.0001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.001_s0_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0001_s0_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0003_s0_clr0.0001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.001_s1_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0003_s1_clr0.0001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.003_s0_clr0.0001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.003_s0_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.003_s0_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.001_s1_clr0.0001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0001_s0_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.003_s1_clr0.001 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0003_s1_clr3e-05 (exit 0)
+  [done] drawer_bursty50_adamw_lr0.0001_s1_clr0.0001 (exit 0)
+
+=== Summary: {'complete': 8, 'done': 24} ===

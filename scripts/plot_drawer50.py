@@ -38,7 +38,10 @@ AUX = [
 
 runs = collections.defaultdict(list)  # lr -> list of {eval: (steps, values)}
 for f in glob.glob(str(ROOT / "runs/**/validation.jsonl"), recursive=True):
-    lr = json.load(open(f.replace("validation.jsonl", "config.json")))["optimizer"]["lr"]
+    cfg = json.load(open(f.replace("validation.jsonl", "config.json")))
+    if cfg["optimizer"]["control"]["lr"] != 3e-4:  # 1D sweep only; the 2D grid is plotted by plot_lr2d.py
+        continue
+    lr = cfg["optimizer"]["lr"]
     recs = [json.loads(line) for line in open(f)]
     step0 = Path(f).with_name("step0_validation.json")  # step-0 checkpoint eval (scripts/eval_step0.py)
     if step0.exists():

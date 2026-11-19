@@ -1,0 +1,84 @@
+{
+  "dataset": {
+    "augment": {
+      "flip": true,
+      "rotations": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "drawer_counts": [
+      14,
+      6
+    ],
+    "drawer_seed": 42,
+    "name": "omniglot_drawer_alpha_aug8",
+    "root": "data/omniglot",
+    "split_mode": "drawer_alpha"
+  },
+  "evaluation": {
+    "batch_size": 256,
+    "episodes": 5000,
+    "style": "singh"
+  },
+  "experiment": "drawer_bursty50",
+  "model": {
+    "dropout": 0.0,
+    "heads": 8,
+    "layers": 2,
+    "max_positions": 32,
+    "style": "singh",
+    "width": 64
+  },
+  "optimizer": {
+    "adjust_lr_fn": "original",
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "control": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "lr": 0.001,
+      "weight_decay": 0.0
+    },
+    "eps": 1e-08,
+    "lr": 0.001,
+    "momentum": 0.95,
+    "name": "adamw",
+    "nesterov": true,
+    "ns_steps": 5,
+    "weight_decay": 0.0
+  },
+  "output_root": "runs",
+  "seeds": {
+    "data": 1,
+    "evaluation": 31415,
+    "initialization": 1,
+    "test": 92653
+  },
+  "training": {
+    "accumulation_steps": 1,
+    "batch_size": 32,
+    "checkpoint_early": [],
+    "checkpoint_every": 0,
+    "deterministic": false,
+    "device": "cuda",
+    "eval_every_sequences": 100000,
+    "gradient_clip_norm": 10000000000.0,
+    "log_every": 1000,
+    "max_steps": 625000,
+    "nonbursty": "no_support",
+    "p_bursty": 0.5,
+    "precision": "fp32",
+    "schedule": "constant",
+    "style": "singh",
+    "threads": 1,
+    "warmup_steps": 0
+  }
+}

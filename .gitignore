@@ -9,3 +9,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+/hf_weights/
+/logs_freeze/
+/logs_hf_download.log

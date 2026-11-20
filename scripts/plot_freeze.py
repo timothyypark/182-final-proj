@@ -1,0 +1,97 @@
+"""Freeze interventions vs their unfrozen baselines.
+
+    python scripts/plot_freeze.py --runs runs/drawer_bursty50 --baselines hf_weights --out results/drawer50/figs
+
+Finds every run under --runs whose config has training.freeze, pairs it with the Hugging Face baseline run with the
+same attention LR, control LR and seed, and plots ICL (held-out alphabets), IWL (held-out drawings) and the flip
+memorized-label rate over training.
+"""
+
+import argparse
+import glob
+import json
+import os
+from collections import defaultdict
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+BG = "#fbfaf8"; INK = "#222222"; MUTED = "#555555"
+plt.rcParams.update({
+    "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
+    "axes.edgecolor": "#cfcfcf", "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": "#e6e6e6",
+    "grid.linewidth": 0.8, "font.size": 10.5, "axes.titlesize": 11.5, "axes.titlelocation": "left",
+    "axes.titlecolor": INK, "legend.frameon": False,
+})
+METRICS = [("icl_heldout", "restricted_accuracy", "ICL, held-out alphabets (2-way)", 0.5),
+           ("iwl_val", "full_accuracy", "IWL, held-out drawings", None),
+           ("flip_val", "memorized_accuracy", "Flip: answers memorized label", None),
+           ("flip_val", "restricted_accuracy", "Flip: follows context label", 0.5)]
+
+
+def curve(path, bank, key):
+    rows = [json.loads(l) for l in open(path)]
+    return np.array([r["step"] for r in rows]), np.array([r["metrics"][bank][key] for r in rows])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", required=True); ap.add_argument("--baselines", required=True); ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    conds = defaultdict(list)  # (attn, ctrl, group, at) -> [(seed, validation path)]
+    for cfg_path in glob.glob(os.path.join(a.runs, "**", "config.json"), recursive=True):
+        cfg = json.load(open(cfg_path))
+        fz = cfg["training"].get("freeze")
+        if not fz:
+            continue
+        v = os.path.join(os.path.dirname(cfg_path), "validation.jsonl")
+        if os.path.exists(v):
+            conds[(cfg["optimizer"]["lr"], cfg["optimizer"]["control"]["lr"], fz["group"], fz["at_step"])].append(
+                (cfg["seeds"]["initialization"], v))
+    keys = sorted(conds)
+    fig, axes = plt.subplots(len(keys), len(METRICS), figsize=(5 * len(METRICS), 3.5 * len(keys)), sharex=True)
+    axes = np.atleast_2d(axes)
+    lines = ["| attn LR | ctrl LR | frozen | at step | seeds | steps done | ICL peak (frozen / baseline) | ICL at end (frozen / baseline) | IWL val at end (frozen / baseline) | flip memorized at end (frozen / baseline) |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for i, k in enumerate(keys):
+        attn, ctrl, group, at = k
+        stats = defaultdict(list)
+        for j, (bank, key, title, chance) in enumerate(METRICS):
+            ax = axes[i, j]
+            for n, (seed, v) in enumerate(sorted(conds[k])):
+                base = os.path.join(a.baselines, f"attn{attn:g}_ctrl{ctrl:g}", f"seed{seed}", "validation.jsonl")
+                xb, yb = curve(base, bank, key); xf, yf = curve(v, bank, key)
+                ax.plot(xb, yb, color="#9aa5b1", lw=1.6, label="baseline (no freeze)" if n == 0 else None)
+                ax.plot(xf, yf, color="#eb6834" if group == "control" else "#2a78d6", lw=1.8,
+                        label=f"{group} frozen at {at:,}" if n == 0 else None)
+                if j == 0:
+                    stats["steps"].append(xf[-1]); stats["peak_f"].append(yf.max()); stats["peak_b"].append(yb[: len(yf)].max())
+                    stats["end_f"].append(yf[-1]); stats["end_b"].append(yb[len(yf) - 1])
+                if j == 1:
+                    stats["iwl_f"].append(yf[-1]); stats["iwl_b"].append(yb[len(yf) - 1])
+                if j == 2:
+                    stats["mem_f"].append(yf[-1]); stats["mem_b"].append(yb[len(yf) - 1])
+            ax.axvline(at, color="#444", lw=0.8, ls=(0, (2, 2)))
+            if chance:
+                ax.axhline(chance, color="#444", ls=(0, (1, 1.5)), lw=1)
+            ax.set_xscale("log"); ax.set_xlim(900, 7e5); ax.set_ylim(-0.02, 1.02)
+            ax.set_title(f"attn {attn:g} · ctrl {ctrl:g} · {title}")
+            if i == len(keys) - 1:
+                ax.set_xlabel("training step (log)")
+            if j == 0:
+                ax.legend(loc="upper left", fontsize=8.5)
+        f = lambda s: f"{np.mean(stats[s + '_f']):.2f} / {np.mean(stats[s + '_b']):.2f}"
+        lines.append(f"| {attn:g} | {ctrl:g} | {group} | {at:,} | {len(conds[k])} | {int(min(stats['steps'])):,} | "
+                     f"{f('peak')} | {f('end')} | {f('iwl')} | {f('mem')} |")
+    fig.suptitle("Causal test: freezing one parameter group mid-training (each line is one seed; baseline = same seed, no freeze)",
+                 x=0.01, ha="left", fontsize=14, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.96)); fig.savefig(f"{a.out}/C7_freeze_interventions.png", dpi=110)
+    open(f"{a.out}/freeze_summary.md", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

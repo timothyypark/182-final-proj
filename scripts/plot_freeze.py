@@ -2,8 +2,9 @@
 
     python scripts/plot_freeze.py --runs runs/drawer_bursty50 --baselines hf_weights --out results/drawer50/figs
 
-Finds every run under --runs whose config has training.freeze, pairs it with the Hugging Face baseline run with the
-same attention LR, control LR and seed, and plots ICL (held-out alphabets), IWL (held-out drawings) and the flip
+Finds every run under --runs whose config has training.freeze, pairs it with the baseline run (no freeze) with the
+same attention LR, control LR and seed, taken from --baselines (Hugging Face release, seeds 0 and 1) or, failing that,
+from an unfrozen run under --runs, and plots ICL (held-out alphabets), IWL (held-out drawings) and the flip
 memorized-label rate over training.
 """
 
@@ -43,12 +44,15 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     conds = defaultdict(list)  # (attn, ctrl, group, at) -> [(seed, validation path)]
+    local_base = {}  # (attn, ctrl, seed) -> validation path of an unfrozen local run
     for cfg_path in glob.glob(os.path.join(a.runs, "**", "config.json"), recursive=True):
         cfg = json.load(open(cfg_path))
         fz = cfg["training"].get("freeze")
-        if not fz:
-            continue
         v = os.path.join(os.path.dirname(cfg_path), "validation.jsonl")
+        if not fz:
+            if os.path.exists(v):
+                local_base[(cfg["optimizer"]["lr"], cfg["optimizer"]["control"]["lr"], cfg["seeds"]["initialization"])] = v
+            continue
         if os.path.exists(v):
             conds[(cfg["optimizer"]["lr"], cfg["optimizer"]["control"]["lr"], fz["group"], fz["at_step"])].append(
                 (cfg["seeds"]["initialization"], v))
@@ -64,6 +68,8 @@ def main():
             ax = axes[i, j]
             for n, (seed, v) in enumerate(sorted(conds[k])):
                 base = os.path.join(a.baselines, f"attn{attn:g}_ctrl{ctrl:g}", f"seed{seed}", "validation.jsonl")
+                if not os.path.exists(base):
+                    base = local_base[(attn, ctrl, seed)]
                 xb, yb = curve(base, bank, key); xf, yf = curve(v, bank, key)
                 ax.plot(xb, yb, color="#9aa5b1", lw=1.6, label="baseline (no freeze)" if n == 0 else None)
                 ax.plot(xf, yf, color="#eb6834" if group == "control" else "#2a78d6", lw=1.8,
@@ -84,7 +90,8 @@ def main():
                 ax.set_xlabel("training step (log)")
             if j == 0:
                 ax.legend(loc="upper left", fontsize=8.5)
-        f = lambda s: f"{np.mean(stats[s + '_f']):.2f} / {np.mean(stats[s + '_b']):.2f}"
+        f = lambda s: (f"{np.mean(stats[s + '_f']):.2f} ± {np.std(stats[s + '_f']):.2f} / "
+                       f"{np.mean(stats[s + '_b']):.2f} ± {np.std(stats[s + '_b']):.2f}")
         lines.append(f"| {attn:g} | {ctrl:g} | {group} | {at:,} | {len(conds[k])} | {int(min(stats['steps'])):,} | "
                      f"{f('peak')} | {f('end')} | {f('iwl')} | {f('mem')} |")
     fig.suptitle("Causal test: freezing one parameter group mid-training (each line is one seed; baseline = same seed, no freeze)",

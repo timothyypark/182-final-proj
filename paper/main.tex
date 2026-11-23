@@ -66,19 +66,19 @@ The work on ICL and IWL in this setting can be read as a series of answers to on
 
 \paragraph{Where our work fits.} We study the learning rate directly. If the race account is right, then giving the attention weights and the remaining (``control'') parameters separate learning rates should change how fast each side learns, and so change whether the model ends up using ICL or IWL. We test this on the standard Omniglot task. \citet{nguyen2025kinetics} argue that relative learning speed decides the outcome; we find that an ordinary optimizer setting controls this speed, and that the boundary between ICL and IWL follows the ratio of the two learning rates. \citet{gibson2026distinct} slow one circuit on a synthetic task; we vary both learning rates over a grid, and find that the window for ICL closes around the time the control parameters solve the bursty training sequences. \citet{singh2023transient} and \citet{anand2025dual} hold back the memorizing side with weight decay and embedding resets; a lower control learning rate does something similar in a simpler way, and our freeze experiments suggest that these parameters drive the fading of ICL.
 
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/fig0_task.png}
+\caption{The task. (a) Omniglot characters from six alphabets, two drawings each, by different people. (b) A bursty and a non-bursty training sequence. The orange boxes mark the query's class. In the bursty sequence, a different drawing of the query's character appears in the context with its label, so the model can copy that label (ICL) or recall it from memory (IWL). In the non-bursty sequence, the query's class is not in the context, so only IWL can answer. Label numbers are illustrative; each class keeps a fixed label throughout training.}
+\label{fig:task}
+\end{figure}
+
 %======================================================================
 \section{Methods}
 %======================================================================
 
 \paragraph{Task.} Following 
 \citet{singh2025coopetition}, each training sequence is $[x_1, y_1, x_2, y_2, x_q]$: two (image, label) pairs and a query image whose label the model predicts over all labels (cross-entropy on the query only). Each class has a fixed label. Unlike \citet{singh2025coopetition}, who train on fully bursty data, half of our sequences are bursty: one context pair shares the query's class, so ICL, IWL or CIWL can solve them. In the remainder, both pairs come from other classes, so only IWL can solve them. Figure~\ref{fig:task} shows one sequence of each kind. We use 50\% burstiness because it is the regime in which ICL and IWL compete directly.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figs/fig0_task.png}
-\caption{The task. (a) Omniglot characters from six alphabets, two drawings each, by different people. (b) A bursty and a non-bursty training sequence. The orange boxes mark the query's class. In the bursty sequence, a different drawing of the query's character appears in the context with its label, so the model can copy that label (ICL) or recall it from memory (IWL). In the non-bursty sequence, the query's class is not in the context, so only IWL can answer. Label numbers are illustrative; each class keeps a fixed label throughout training.}
-\label{fig:task}
-\end{figure}
 
 \paragraph{Data.} Each Omniglot character is augmented 8 ways (4 rotations, with and without a horizontal flip), and each version is treated as a separate class. Training uses the 964 characters of the 30 ``background'' alphabets, giving 7,712 classes. Two held-out sets allow each strategy to be evaluated on unseen data: \emph{held-out drawings}, 6 of each training character's 20 drawings, never trained on, for testing IWL; and \emph{held-out alphabets}, the 659 characters of the 20 ``evaluation'' alphabets, for testing ICL. Because we compare learning curves rather than select a model, we use no validation or test split.
 

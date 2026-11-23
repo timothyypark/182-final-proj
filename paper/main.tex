@@ -137,7 +137,7 @@ Flip & training & held-out & the two context labels swapped & 2 context labels &
   \begin{equation}
   h_q = e(x_q) + p_q + \sum_{\ell=1}^{2} \big( a_\ell^{\mathrm{self}} + a_\ell^{\mathrm{ctx}} \big),
   \end{equation}
-  where $e(x_q)$ is the direct image path, $p_q$ the position embedding, and $a_\ell^{\mathrm{self}}$ and $a_\ell^{\mathrm{ctx}}$ the output of layer $\ell$'s attention read from the query itself and from the context tokens. On every grid checkpoint we measure mean-ablations of each path, each path's contribution to the logit margin, attention patterns, and each group's gradient norm on 4,096 bursty and non-bursty training sequences.
+  where $e(x_q)$ is the direct image path, $p_q$ the position embedding, and $a_\ell^{\mathrm{self}}$ and $a_\ell^{\mathrm{ctx}}$ the output of layer $\ell$'s attention read from the query itself and from the context tokens. On every grid checkpoint we measure mean-ablations of each path, each path's contribution to the logit margin, and each group's gradient norm on 4,096 bursty and non-bursty training sequences.
   \item \emph{Freeze interventions.} One group's learning rate is set to zero from a chosen step $t_f$ ($\eta_g(t) = 0$ for $t \ge t_f$), compared with the same seed unfrozen: four conditions, seeds 0--1 (8 runs).
 \end{enumerate}
 
@@ -154,28 +154,7 @@ Flip & training & held-out & the two context labels swapped & 2 context labels &
 \subsection{The optimizer matters less than the learning rate}
 \label{sec:optimizer}
 
-All three optimizers reproduce the known pattern. ICL peaks early (6,000--40,000 steps) and then fades, giving way to CIWL at 100\% burstiness and to IWL (about 0.8) at 50\%. At each optimizer's best learning rate, ICL emerges about equally well (Table~\ref{tab:optim}).
-
-\begin{table}[t]
-\caption{Optimizer study, 2 layers, mean [min--max] over seeds 0--2.}
-\label{tab:optim}
-\centering
-\small
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lllll@{}}
-\toprule
-& \multicolumn{2}{c}{100\% bursty} & \multicolumn{2}{c}{50\% bursty} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Optimizer (peak-ICL LR) & peak ICL & final ICL & peak ICL & final IWL \\
-\midrule
-AdamW ($10^{-3}$) & 0.963 [0.956--0.970] & 0.622 [0.553--0.673] & 0.926 [0.918--0.941] & 0.795 \\
-Muon ($10^{-3}$; $3\times10^{-3}$ at 50\%) & 0.972 [0.971--0.974] & 0.531 [0.522--0.545] & 0.941 [0.916--0.954] & 0.719 \\
-SGD + momentum ($10^{-2}$) & 0.946 [0.913--0.963] & 0.619 [0.531--0.694] & 0.692 [0.508--0.934] & 0.790 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The differences are small relative to the seed ranges, and the same holds at 4 layers for AdamW and Muon. The learning rate, by contrast, moves peak ICL from chance to above 0.9 for every optimizer. Higher learning rates also cause ICL to peak earlier and fade faster: for AdamW at 100\% burstiness, the peak moves from 98,000 steps at $10^{-4}$ to 22,000 at $3\times10^{-3}$. The remainder of this work therefore examines the learning rate directly, using AdamW only.
+All three optimizers reproduce the known pattern: ICL peaks early and then fades. At each optimizer's best learning rate, ICL emerges about equally well, and the differences are small relative to the seed ranges (Table~\ref{tab:optim}). The learning rate, by contrast, moves peak ICL from chance to above 0.9 for every optimizer. Higher learning rates also cause ICL to peak earlier and fade faster: for AdamW at 100\% burstiness, the peak moves from 98,000 steps at $10^{-4}$ to 22,000 at $3\times10^{-3}$. The remainder of this work therefore examines the learning rate directly, using AdamW only.
 
 \subsection{ICL appears only in a learning-rate window, and always fades}
 \label{sec:window}
@@ -270,13 +249,7 @@ The same pattern holds across the grid (Figure~\ref{fig:solve}). Runs that solve
 \label{fig:solve}
 \end{figure}
 
-\subsection{Where each strategy lives in the network}
-\label{sec:circuits}
-
-Path ablations locate each strategy (Figure~\ref{fig:ablate}). Ablating context reading ($a_\ell^{\mathrm{ctx}}$) sends ICL to chance and leaves IWL intact; ablating self-attention ($a_\ell^{\mathrm{self}}$) leaves ICL intact and costs IWL up to a third. The direct image-to-readout path alone gives at most 0.07 IWL. So IWL runs through attention on the query's own token, and both parameter groups take part in it: the learning-rate ratio sets the timing of the race, rather than one learning rate per strategy.
-
-Flip episodes show the cooperative side of coopetition \citep{singh2025coopetition}. When context labels contradict memory, ablating context reading cuts memorized answers from about 0.85 to 0.35. The query attends to the matching context image and uses it as a second copy of itself to recall the memorized class.
-
+\paragraph{The two groups are not one per strategy.}\label{sec:circuits} Path ablations (Figure~\ref{fig:ablate}) show that ablating context reading ($a_\ell^{\mathrm{ctx}}$) sends ICL to chance and leaves IWL intact, while ablating self-attention ($a_\ell^{\mathrm{self}}$) leaves ICL intact and costs IWL up to a third. So IWL runs through attention on the query's own token, and both parameter groups take part in it: the learning-rate ratio sets the timing of the race, rather than one learning rate per strategy.
 
 \subsection{Causal test: freezing one parameter group}
 \label{sec:freeze}
@@ -322,6 +295,10 @@ The four conditions yield four conclusions:
 
 A study designed to compare optimizers instead revealed that the learning rate has a far greater influence on the balance between ICL and IWL. The two strategies race, and the ratio of the attention learning rate to the embedding/readout learning rate determines whether the attention circuit forms before memorization removes its training signal. Freezing the embedding and readout parameters early induces ICL, and freezing them later prevents it from fading.
 
+\paragraph{Why a ratio.} Our results fit a simple picture. Under Adam each group moves about $\eta_g$ per step, so the control parameters solve the bursty sequences after a number of steps that scales as $1/\lrc$ (Section~\ref{sec:ratio}), and after that the attention weights get almost no gradient (Section~\ref{sec:mechanism}). The ICL circuit needs the attention weights to move some distance $D$ before then, which takes about $D/\lra$ steps. ICL therefore forms only if $D/\lra < c/\lrc$ for some constant $c$, that is, if $\lra/\lrc > D/c$. This is a threshold on the ratio, not on either learning rate. The same picture explains why onset is fast or never: there is no slow route to ICL, because the gradient is gone once the bursty sequences are solved. Freezing the control group is the limit of an infinite ratio, and it gives ICL even at an attention LR where the baseline has none. The picture does not cover the upper edge, where large attention updates grow the weight norm instead of building the circuit.
+
+\paragraph{Relation to prior work.} This is the race of \citet{nguyen2025kinetics}, with the learning rate as the dial that sets each side's speed. It also suggests why weight decay on the embedder \citep{singh2023transient} and embedding resets \citep{anand2025dual} preserve ICL: like a lower $\lrc$, both slow the control side. With one shared learning rate the ratio is 1, which in our grid lies on the boundary (peak ICL 0.52--0.74), so in the standard setup small changes to other settings can tip the outcome either way.
+
 \paragraph{Limitations.}
 \begin{itemize}
   \item \emph{Seeds.} 2--3 per grid cell and 2 per freeze condition, without significance tests. Effects are large relative to seed spread, except at the boundary cell (attention and control LR $3\times10^{-4}$; seed peaks 0.52, 0.77, 0.80).
@@ -332,15 +309,38 @@ A study designed to compare optimizers instead revealed that the learning rate h
   \item Ablations show what the trained model relies on; the freeze runs carry the causal claims.
 \end{itemize}
 
+\paragraph{Use of large language models.} Large language models (LLMs) were used to help with this research, including writing and analysing code, and to help with writing this report. The authors are responsible for all content.
+
 {\small
 \bibliography{refs}
 }
 
 \appendix
-\section{Additional figures}
+\section{Additional figures and tables}
 \label{app:figs}
 \setcounter{figure}{0}
 \renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{table}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+
+\begin{table}[h]
+\caption{Optimizer study, 2 layers, mean [min--max] over seeds 0--2.}
+\label{tab:optim}
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+& \multicolumn{2}{c}{100\% bursty} & \multicolumn{2}{c}{50\% bursty} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Optimizer (peak-ICL LR) & peak ICL & final ICL & peak ICL & final IWL \\
+\midrule
+AdamW ($10^{-3}$) & 0.963 [0.956--0.970] & 0.622 [0.553--0.673] & 0.926 [0.918--0.941] & 0.795 \\
+Muon ($10^{-3}$; $3\times10^{-3}$ at 50\%) & 0.972 [0.971--0.974] & 0.531 [0.522--0.545] & 0.941 [0.916--0.954] & 0.719 \\
+SGD + momentum ($10^{-2}$) & 0.946 [0.913--0.963] & 0.619 [0.531--0.694] & 0.692 [0.508--0.934] & 0.790 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[h]
 \centering

@@ -154,7 +154,7 @@ Flip & training & held-out & the two context labels swapped & 2 context labels &
 \subsection{The optimizer matters less than the learning rate}
 \label{sec:optimizer}
 
-All three optimizers reproduce the known pattern: ICL peaks early and then fades. At each optimizer's best learning rate, ICL emerges about equally well, and the differences are small relative to the seed ranges (Table~\ref{tab:optim}). The learning rate, by contrast, moves peak ICL from chance to above 0.9 for every optimizer. Higher learning rates also cause ICL to peak earlier and fade faster: for AdamW at 100\% burstiness, the peak moves from 98,000 steps at $10^{-4}$ to 22,000 at $3\times10^{-3}$. The remainder of this work therefore examines the learning rate directly, using AdamW only.
+All three optimizers reproduce the known pattern: ICL peaks early and then fades. At each optimizer's best learning rate, ICL emerges about equally well, and the differences are small relative to the seed ranges (Table~\ref{tab:optim}); the same holds at 4 layers for AdamW and Muon. The learning rate, by contrast, moves peak ICL from chance to above 0.9 for every optimizer. Higher learning rates also cause ICL to peak earlier and fade faster: for AdamW at 100\% burstiness, the peak moves from 98,000 steps at $10^{-4}$ to 22,000 at $3\times10^{-3}$. The remainder of this work therefore examines the learning rate directly, using AdamW only.
 
 \subsection{ICL appears only in a learning-rate window, and always fades}
 \label{sec:window}

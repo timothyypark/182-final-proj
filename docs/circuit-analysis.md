@@ -32,9 +32,11 @@ Figures are in `results/drawer50/figs/`, raw measurements in `results/drawer50/c
    nothing. With attention LR 1e-3 (ICL peaks at 0.88 then fades to chance), freezing the
    control parameters at the peak keeps ICL at 0.91 to the end of training, while freezing
    the attention parameters at the peak does not stop the fade.
-5. Transience is therefore not the attention circuit decaying. It is the control parameters
-   continuing to move underneath an intact attention circuit until the in-weights path wins
-   the output.
+5. Transience is driven by the control parameters, not by the attention weights. When
+   control is frozen, ICL and the attention pattern behind it stay put. When attention is
+   frozen, ICL still fades: the control parameters keep strengthening the memorised path and
+   also change the representations the fixed attention weights read, so attention to the
+   matching label decays anyway (0.75 to 0.18, figure C8).
 
 ## Measurements
 
@@ -111,12 +113,34 @@ Reading the rows:
 - Row 2. Once the task has been memorised there is no signal left, and freezing the control
   parameters afterwards cannot bring ICL back.
 - Row 3. ICL is stable for the remaining 600k steps if the control parameters stop moving.
-  The in-context circuit does not decay on its own.
+  The in-context circuit does not decay on its own: with control frozen, layer-2 attention
+  to the matching label stays near 0.7 (baseline falls to 0.06).
 - Row 4. Freezing the attention parameters does not protect ICL. The fade is driven by the
   control parameters (feature projection, label embedding, head) being repurposed for the
-  in-weights solution, which then dominates the output even though the attention circuit is
-  unchanged. Memorisation on flip episodes ends lower (0.46 vs 0.61), consistent with the
-  self-attention part of the in-weights path being locked.
+  in-weights solution. Figure C8 shows two effects. The memorised path grows (own-path flip
+  margin -28 vs -24 in the baseline), and the attention pattern erodes even though q/k/v/o
+  are fixed (attention to the matching label 0.18 vs 0.06 baseline, down from 0.75), because
+  the embeddings and projection it reads keep moving. Memorisation on flip episodes ends
+  lower (0.47 vs 0.62), consistent with the self-attention part of the in-weights path
+  being locked.
+
+### Inside the frozen models (C8)
+
+`scripts/plot_freeze_circuit.py` runs the same circuit measurements on all 26 freeze and
+baseline models (`results/drawer50/circuit_freeze/`, table in
+`results/drawer50/figs/freeze_circuit_summary.md`, values at step 400k, 5 seeds):
+
+| condition | ICL | attn to matching label | attn grad (bursty) | IWL val | flip ctx margin | flip own margin |
+|---|---|---|---|---|---|---|
+| attn 1e-3, attention frozen @12.5k | 0.52 / 0.51 | 0.18 / 0.06 | 0.19 / 0.04 | 0.35 / 0.36 | +0.3 / -4.1 | -28.5 / -24.3 |
+| attn 1e-3, control frozen @12.5k | 0.90 / 0.51 | 0.66 / 0.06 | 0.82 / 0.04 | 0.07 / 0.36 | +6.4 / -4.1 | -4.5 / -24.3 |
+| attn 1e-4, control frozen @6.25k | 0.92 / 0.50 | 0.76 / 0.37 | 1.92 / 0.10 | 0.03 / 0.36 | +4.3 / -5.2 | -1.8 / -26.0 |
+| attn 1e-4, control frozen @50k | 0.51 / 0.50 | 0.34 / 0.37 | 0.27 / 0.10 | 0.34 / 0.36 | -3.9 / -5.2 | -17.1 / -26.0 |
+
+(frozen / baseline). Freezing control early keeps the attention gradient on bursty
+sequences alive (about 20x the baseline), and the attention circuit then forms: attention to
+the matching label rises from 0.44 to 0.76 after the freeze, and ICL follows. Freezing at
+50k leaves nothing to rescue because the attention gradient has already collapsed.
 
 ## Caveats
 

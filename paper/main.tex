@@ -322,9 +322,27 @@ The four conditions answer four questions:
   \item \textbf{Does the ICL circuit decay on its own?} No. At attention learning rate $10^{-3}$, freezing the control
     parameters at the ICL peak keeps ICL at 0.91 for the rest of training, while the baseline falls to chance.
   \item \textbf{Is the fading caused by the attention weights?} No. Freezing the attention weights at the same step does
-    not stop ICL from fading. The fading is driven by the control parameters being repurposed for memorization, which
-    then dominates the output while the attention circuit stays intact.
+    not stop ICL from fading. The fading is driven by the control parameters being repurposed for memorization.
 \end{itemize}
+
+Running the same circuit measurements on all frozen models (Figure~\ref{fig:freezecirc}) shows how. Freezing the
+control parameters early keeps the gradient on the attention weights alive (about 20$\times$ the baseline on bursty
+sequences), and the attention circuit then forms: layer-2 attention from the query to the matching label rises from
+0.44 to 0.76 after the freeze and ICL follows. When the attention weights are frozen instead, ICL fades for two reasons.
+The memorized path keeps growing (its flip margin reaches $-28$ vs.\ $-24$ in the baseline), and the attention pattern
+itself erodes even though $W_Q, W_K, W_V, W_O$ are fixed: attention to the matching label falls from 0.75 to 0.18,
+because the embeddings and projections that attention reads keep changing. The control parameters thus undo ICL both by
+outvoting it and by moving the ground under it.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figs/C8_freeze_circuits.png}
+  \caption{\textbf{Inside the frozen models.} Circuit measurements for each freeze condition (colour) against the
+  unfrozen baseline (grey); mean of 5 seeds, band = min--max. Columns: held-out ICL; ICL with context reading removed;
+  layer-2 attention from the query to the matching label; attention gradient norm on bursty sequences; IWL on held-out
+  drawings; on flip episodes, the logit margin from reading context and from the query's own path.}
+  \label{fig:freezecirc}
+\end{figure}
 
 \begin{figure}[t]
   \centering
@@ -352,8 +370,8 @@ Our results give a concrete version of the race account. ICL needs the attention
 and they can only do so while some training sequences are still unsolved and still produce loss. The control parameters,
 whose learning rate is often set by default, decide how long that lasts. A high attention-to-control ratio lets the
 attention circuit win; a low one lets memorization close the window first. The same picture explains why ICL is
-transient: after ICL forms, the control parameters keep moving, and the in-weights solution gradually takes over the
-output even though the attention circuit is unchanged. This is consistent with Singh et al.'s finding that weight decay
+transient: after ICL forms, the control parameters keep moving, strengthening the in-weights solution and shifting the
+representations the attention circuit reads, until memorization takes over the output. This is consistent with Singh et al.'s finding that weight decay
 on embeddings, but not on attention, prevents transience \cite{singh2023transient}.
 
 The causal tests go beyond correlation in two ways. Freezing early shows that the attention learning rate in a

@@ -20,3 +20,7 @@ paper/*.bbl
 paper/*.blg
 paper/*.out
 paper/*.bak
+
+/hf_weights/
+/logs_freeze/
+/logs_hf_download.log

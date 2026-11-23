@@ -348,6 +348,9 @@ def main(argv=None):
     p.add_argument("--lr", type=float)
     p.add_argument("--control-lr", type=float, default=None)
     p.add_argument("--device", default=None)
+    p.add_argument("--freeze-group", choices=["control", "treatment"], default=None,
+                   help="freeze this parameter group (LR -> 0) from --freeze-at-step on")
+    p.add_argument("--freeze-at-step", type=int, default=None)
 
     p = commands.add_parser("singh-resume", help="Resume a Singh-style training run")
     p.add_argument("--run-dir", required=True)
@@ -527,6 +530,10 @@ def main(argv=None):
             config["optimizer"]["control"]["lr"] = args.control_lr
         if args.device is not None:
             config["training"]["device"] = args.device
+        if args.freeze_group is not None:
+            if args.freeze_at_step is None:
+                raise SystemExit("--freeze-group needs --freeze-at-step")
+            config["training"]["freeze"] = {"group": args.freeze_group, "at_step": args.freeze_at_step}
         config = validate(config)
         try:
             print(singh_train(config))

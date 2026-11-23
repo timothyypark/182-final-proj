@@ -1,0 +1,18 @@
+{
+  "bank_hash": "745f79d251db4556cad94b4051c590b94c2b4ef9e8ad4347df99f073a520e745",
+  "base": "e6f24d672c93c8f4ffe05ce10460bc7851e55951",
+  "branch": "timothy/evals",
+  "canonical_mapping_hash": "513e0f545795d3506003c7ed21604521cfa60b3387f388b54f5079045151e1a1",
+  "cpu_threads": 4,
+  "examples_per_condition": 128,
+  "existing_flip_examples": 5000,
+  "existing_flip_identical_support_query": 869,
+  "model_evaluation": "not run",
+  "original_feature_hash_available": false,
+  "paired_bank_hash": "5c3a82acbbb5ce113defe4c9e5ecfaaae7659e4a7c3ae89c81764dc673d0e254",
+  "peak_rss_kib": 343556,
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "split_hash": "64608a9045009f64ebff06c6e68e211d5168e76e382b409da6a6e1488d31e122",
+  "torch": "2.9.1+cpu",
+  "wall_seconds": 2.6307793360000176
+}

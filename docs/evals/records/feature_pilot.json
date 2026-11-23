@@ -1,0 +1,7 @@
+{
+  "wall_seconds": 8.291873119999991,
+  "peak_rss_kib": 512224,
+  "images": 160,
+  "threads": 4,
+  "scope": "one real base character, all 8 transforms and 20 drawings; NOT the full cache"
+}

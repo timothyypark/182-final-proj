@@ -1,0 +1,25 @@
+{
+  "augmentation": {
+    "flip": true,
+    "n_transforms": 8,
+    "rotations": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "transform_spec": "rot k*90 CCW then optional LR flip; vcid = base*8 + t"
+  },
+  "dtype": "float32",
+  "features_sha256": "953578eaea63e02b537aa5dcdb7952521b6629f58f21fa7175746718c4f168a5",
+  "image_polarity": "dark strokes on white background (raw Omniglot PNG convention, no inversion)",
+  "images_npy_sha256": "7f672c93cb3b85e182115b8042db558d27d3928eacd9d885015666a838f35f1e",
+  "preprocessing": "Resize(224) bilinear -> grayscale replicated to 3ch -> /255 -> ImageNet normalize (no center-crop, input is square)",
+  "shape": [
+    1,
+    8,
+    20,
+    512
+  ],
+  "weights": "ResNet18_Weights.IMAGENET1K_V1"
+}

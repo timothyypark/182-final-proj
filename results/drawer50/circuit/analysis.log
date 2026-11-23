@@ -1,0 +1,59 @@
+attn0.0001_ctrl0.0001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl0.0001/seed0/circuit.jsonl
+attn0.0001_ctrl0.0001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl0.0001/seed1/circuit.jsonl
+attn0.0001_ctrl0.0003/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl0.0003/seed0/circuit.jsonl
+attn0.0001_ctrl0.0003/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl0.0003/seed1/circuit.jsonl
+attn0.0001_ctrl0.001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl0.001/seed0/circuit.jsonl
+attn0.0001_ctrl0.001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl0.001/seed1/circuit.jsonl
+attn0.0001_ctrl3e-05/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl3e-05/seed0/circuit.jsonl
+attn0.0001_ctrl3e-05/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0001_ctrl3e-05/seed1/circuit.jsonl
+attn0.0003_ctrl0.0001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl0.0001/seed0/circuit.jsonl
+attn0.0003_ctrl0.0001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl0.0001/seed1/circuit.jsonl
+attn0.0003_ctrl0.0003/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl0.0003/seed0/circuit.jsonl
+attn0.0003_ctrl0.0003/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl0.0003/seed1/circuit.jsonl
+attn0.0003_ctrl0.001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl0.001/seed0/circuit.jsonl
+attn0.0003_ctrl0.001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl0.001/seed1/circuit.jsonl
+attn0.0003_ctrl3e-05/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl3e-05/seed0/circuit.jsonl
+attn0.0003_ctrl3e-05/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.0003_ctrl3e-05/seed1/circuit.jsonl
+attn0.001_ctrl0.0001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl0.0001/seed0/circuit.jsonl
+attn0.001_ctrl0.0001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl0.0001/seed1/circuit.jsonl
+attn0.001_ctrl0.0003/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl0.0003/seed0/circuit.jsonl
+attn0.001_ctrl0.0003/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl0.0003/seed1/circuit.jsonl
+attn0.001_ctrl0.001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl0.001/seed0/circuit.jsonl
+attn0.001_ctrl0.001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl0.001/seed1/circuit.jsonl
+attn0.001_ctrl3e-05/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl3e-05/seed0/circuit.jsonl
+attn0.001_ctrl3e-05/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.001_ctrl3e-05/seed1/circuit.jsonl
+attn0.003_ctrl0.0001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl0.0001/seed0/circuit.jsonl
+attn0.003_ctrl0.0001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl0.0001/seed1/circuit.jsonl
+attn0.003_ctrl0.0003/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl0.0003/seed0/circuit.jsonl
+done already attn0.0001_ctrl0.0001/seed0
+done already attn0.0001_ctrl0.0001/seed1
+done already attn0.0001_ctrl0.0003/seed0
+done already attn0.0001_ctrl0.0003/seed1
+done already attn0.0001_ctrl0.001/seed0
+done already attn0.0001_ctrl0.001/seed1
+done already attn0.0001_ctrl3e-05/seed0
+done already attn0.0001_ctrl3e-05/seed1
+done already attn0.0003_ctrl0.0001/seed0
+done already attn0.0003_ctrl0.0001/seed1
+done already attn0.0003_ctrl0.0003/seed0
+done already attn0.0003_ctrl0.0003/seed1
+done already attn0.0003_ctrl0.001/seed0
+done already attn0.0003_ctrl0.001/seed1
+done already attn0.0003_ctrl3e-05/seed0
+done already attn0.0003_ctrl3e-05/seed1
+done already attn0.001_ctrl0.0001/seed0
+done already attn0.001_ctrl0.0001/seed1
+done already attn0.001_ctrl0.0003/seed0
+done already attn0.001_ctrl0.0003/seed1
+done already attn0.001_ctrl0.001/seed0
+done already attn0.001_ctrl0.001/seed1
+done already attn0.001_ctrl3e-05/seed0
+done already attn0.001_ctrl3e-05/seed1
+done already attn0.003_ctrl0.0001/seed0
+done already attn0.003_ctrl0.0001/seed1
+done already attn0.003_ctrl0.0003/seed0
+attn0.003_ctrl0.0003/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl0.0003/seed1/circuit.jsonl
+attn0.003_ctrl0.001/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl0.001/seed0/circuit.jsonl
+attn0.003_ctrl0.001/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl0.001/seed1/circuit.jsonl
+attn0.003_ctrl3e-05/seed0: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl3e-05/seed0/circuit.jsonl
+attn0.003_ctrl3e-05/seed1: 40 checkpoints -> results/drawer50/circuit/attn0.003_ctrl3e-05/seed1/circuit.jsonl

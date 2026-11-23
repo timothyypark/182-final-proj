@@ -203,8 +203,18 @@ def _singh_train(config, data, features_tensor, singh_bank, bank_hash, directory
     accum_loss = torch.tensor(0.0, device=device)
     accum_count = 0
 
+    # Optional causal intervention: freeze one parameter group from a given step on, by setting its LR to 0.
+    # training.freeze = {"group": "control" | "treatment", "at_step": N}. Re-applied every step so resume is safe.
+    freeze = t.get("freeze")
+    freeze_opt = None
+    if freeze:
+        freeze_opt = bundle.optimizers[0 if freeze["group"] == "treatment" else 1]
+
     while step < max_steps:
         model.train()
+        if freeze_opt is not None and step >= freeze["at_step"]:
+            for group in freeze_opt.param_groups:
+                group["lr"] = 0.0
         bundle.zero_grad()
         features, ctx_labels, targets = sampler.sample_batch(batch_size, t["p_bursty"], gen)
         logits = model(features, ctx_labels)

@@ -113,7 +113,14 @@ The sweep, grid and freeze experiments each change only the learning rates, with
 \subsection{The optimizer matters less than the learning rate}
 \label{sec:optimizer}
 
-All three optimizers reproduce the known pattern: ICL peaks early and then fades. At each optimizer's best learning rate, AdamW and Muon give about the same ICL, with differences small relative to the seed ranges, and the same holds at 4 layers; SGD is less reliable across seeds (Table~\ref{tab:optim}). The learning rate, by contrast, moves peak ICL from chance to above 0.9 for AdamW and Muon. Higher learning rates also cause ICL to peak earlier: for AdamW at 100\% burstiness, the peak moves from about 98,000 steps at $10^{-4}$ to 26,000 at $10^{-3}$. The remainder of this work therefore examines the learning rate directly, using AdamW only.
+All three optimizers reproduce the known pattern: ICL peaks early and then fades (Figure~\ref{fig:optim}). At each optimizer's best learning rate, AdamW and Muon give about the same ICL, with differences small relative to the seed ranges, and the same holds at 4 layers; SGD is less reliable across seeds (Table~\ref{tab:optim}). The learning rate, by contrast, moves peak ICL from chance to above 0.9 for AdamW and Muon. Higher learning rates also cause ICL to peak earlier: for AdamW at 100\% burstiness, the peak moves from about 98,000 steps at $10^{-4}$ to 26,000 at $10^{-3}$. The remainder of this work therefore examines the learning rate directly, using AdamW only.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_optim.png}
+\caption{Optimizer study at 50\% burstiness: held-out ICL, IWL and CIWL over training (log scale) for each optimizer (rows) at three learning rates (columns): the one with the highest peak ICL, a middle one, and a low one. Lines: mean of 3 seeds; bands: min--max. The optimizers give similar curves, while across each row ICL weakens and then disappears as the learning rate falls.}
+\label{fig:optim}
+\end{figure}
 
 \subsection{ICL depends on the ratio of the two learning rates}
 \label{sec:window}\label{sec:ratio}

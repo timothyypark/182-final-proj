@@ -196,6 +196,13 @@ $10^{-3}$ & $3\times10^{-4}$ & attention & 12,500 & 0.51 / 0.51 & 0.35 / 0.35 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figs/fig9.png}
+\caption{Freezing one group mid-training. Grey: unfrozen baseline; orange: control frozen; blue: attention frozen; dotted line: freeze step.}
+\label{fig:freeze}
+\end{figure}
+
 Each row tests one thing:
 \begin{itemize}
   \item \emph{A low attention learning rate is sufficient for ICL.} At attention LR $10^{-4}$, freezing the control parameters at step 6,250 yields 0.94 held-out ICL, where the baseline shows none. So the baseline fails because memorization finishes first, not because attention learns too slowly.
@@ -204,12 +211,6 @@ Each row tests one thing:
   \item \emph{The attention weights do not drive the fading.} Freezing them at the same step does not prevent ICL from fading. The fading comes from the control parameters, as they are repurposed for memorization.
 \end{itemize}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figs/fig9.png}
-\caption{Freezing one group mid-training. Grey: unfrozen baseline; orange: control frozen; blue: attention frozen; dotted line: freeze step.}
-\label{fig:freeze}
-\end{figure}
 
 %======================================================================
 \section{Discussion}

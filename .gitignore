@@ -9,3 +9,14 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# macOS
+.DS_Store
+
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.bak

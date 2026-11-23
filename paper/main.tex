@@ -169,7 +169,7 @@ If ICL and IWL race, the training signal that builds ICL should shrink once memo
 \label{fig:rescue}
 \end{figure}
 
-The same pattern holds across the grid (Appendix Figure~\ref{fig:solve}): at a fixed attention LR, peak ICL rises with the step at which the bursty task is solved. This explains why ICL onset is ``fast or never'' (Appendix Figure~\ref{fig:early}): at low attention LR, ICL does not form slowly; memorization removes most of the loss, and with it the gradient, before the circuit can form.
+The same pattern holds across the grid (Appendix Figure~\ref{fig:solve}): at a fixed attention LR, peak ICL rises with the step at which the bursty task is solved. This explains why ICL onset is ``fast or never'' (Appendix Figure~\ref{fig:sweep}): at low attention LR, ICL does not form slowly; memorization removes most of the loss, and with it the gradient, before the circuit can form.
 
 \label{sec:circuits}The two parameter groups do not map one-to-one onto the two strategies. Path ablations (Appendix Figure~\ref{fig:ablate}) show that ICL runs through attention to the context, while IWL uses both the control parameters and attention on the query's own token. So the learning-rate ratio sets the timing of the race, rather than one learning rate per strategy.
 
@@ -307,20 +307,6 @@ SGD + momentum ($10^{-2}$) & 0.946 [0.913--0.963] & 0.619 [0.531--0.694] & 0.692
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{figs/fig2.png}
-\caption{The first 40,000 steps, re-evaluated at fine resolution (3 seeds). Blue: held-out ICL; orange dashed: CIWL; green: IWL on training drawings.}
-\label{fig:early}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{figs/fig3.png}
-\caption{The learning-rate grid. Left: peak held-out ICL. Middle: step at which IWL on training drawings reaches 0.1. Right: final IWL on training drawings. The dashed line marks equal learning rates; the ICL boundary runs parallel to it.}
-\label{fig:grid}
-\end{figure}
 
 \begin{figure}[h]
 \centering

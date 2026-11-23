@@ -32,7 +32,7 @@ lowering the control learning rate alone rescues ICL at an attention learning ra
 scales with the inverse control learning rate and barely depends on the attention learning rate. We then explain the
 effect mechanistically. The gradient reaching the attention weights on bursty sequences collapses at the moment the
 bursty training task is solved, and the control learning rate sets that moment. Freezing the control parameters early
-turns a run with no ICL into one with 0.94 held-out ICL accuracy, and freezing them at the ICL peak removes the usual
+turns a run with no ICL into one with 0.92 held-out ICL accuracy (5 seeds), and freezing them at the ICL peak removes the usual
 fading of ICL for the rest of training; freezing the attention weights does neither. We also show that most measured IWL
 on Omniglot is memorization of specific drawings rather than of characters.
 \end{abstract}
@@ -302,25 +302,25 @@ Figure~\ref{fig:freeze}).
     Attn LR & Ctrl LR & Frozen & At step & ICL at end & IWL held-out at end \\
     & & & & (frozen / base) & (frozen / base) \\
     \midrule
-    $10^{-4}$ & $3\!\times\!10^{-4}$ & control & 6{,}250 & 0.94 / 0.50 & 0.03 / 0.35 \\
-    $10^{-4}$ & $3\!\times\!10^{-4}$ & control & 50{,}000 & 0.51 / 0.50 & 0.34 / 0.35 \\
-    $10^{-3}$ & $3\!\times\!10^{-4}$ & control & 12{,}500 & 0.95 / 0.51 & 0.06 / 0.35 \\
-    $10^{-3}$ & $3\!\times\!10^{-4}$ & attention & 12{,}500 & 0.51 / 0.51 & 0.35 / 0.35 \\
+    $10^{-4}$ & $3\!\times\!10^{-4}$ & control & 6{,}250 & 0.92 $\pm$ 0.02 / 0.50 & 0.03 / 0.36 \\
+    $10^{-4}$ & $3\!\times\!10^{-4}$ & control & 50{,}000 & 0.51 $\pm$ 0.01 / 0.50 & 0.34 / 0.36 \\
+    $10^{-3}$ & $3\!\times\!10^{-4}$ & control & 12{,}500 & 0.91 $\pm$ 0.06 / 0.51 & 0.06 / 0.36 \\
+    $10^{-3}$ & $3\!\times\!10^{-4}$ & attention & 12{,}500 & 0.51 $\pm$ 0.01 / 0.51 & 0.36 / 0.36 \\
     \bottomrule
   \end{tabular}
-  \caption{\textbf{Freezing a parameter group mid-training} (mean over seeds; baseline is the same seed without freezing;
-  625k steps).}
+  \caption{\textbf{Freezing a parameter group mid-training} Mean $\pm$ s.d.\ over 5 seeds; the baseline is the same seed without freezing.
+  Seeds 0--1 are compared at 625k steps and seeds 2--4 at the last step both runs reached (about 415k--430k).}
   \label{tab:freeze}
 \end{table}
 
 The four conditions answer four questions:
 \begin{itemize}
   \item \textbf{Is a low attention learning rate too slow to learn ICL?} No. At attention learning rate $10^{-4}$, where
-    the baseline never shows ICL, freezing the control parameters at step 6{,}250 gives 0.94 held-out ICL.
+    the baseline never shows ICL, freezing the control parameters at step 6{,}250 gives 0.92 held-out ICL (5 seeds).
   \item \textbf{Can ICL be recovered after memorization?} No. Freezing the same parameters at step 50{,}000, after the
     task is solved, has no effect. Once the window has closed it stays closed.
   \item \textbf{Does the ICL circuit decay on its own?} No. At attention learning rate $10^{-3}$, freezing the control
-    parameters at the ICL peak keeps ICL at 0.95 for the remaining 600k steps, while the baseline falls to chance.
+    parameters at the ICL peak keeps ICL at 0.91 for the rest of training, while the baseline falls to chance.
   \item \textbf{Is the fading caused by the attention weights?} No. Freezing the attention weights at the same step does
     not stop ICL from fading. The fading is driven by the control parameters being repurposed for memorization, which
     then dominates the output while the attention circuit stays intact.

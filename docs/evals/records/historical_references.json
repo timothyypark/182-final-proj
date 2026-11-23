@@ -1,0 +1,98 @@
+{
+  "0": {
+    "ciwl_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.0002,
+      "restricted_accuracy": 0.5008
+    },
+    "flip_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.0002,
+      "memorized_accuracy": 0.0,
+      "restricted_accuracy": 0.4984
+    },
+    "icl_heldout": {
+      "episodes": 5000,
+      "full_accuracy": 0.0,
+      "restricted_accuracy": 0.5084
+    },
+    "icl_known": {
+      "episodes": 5000,
+      "full_accuracy": 0.0,
+      "memorized_accuracy": 0.0,
+      "restricted_accuracy": 0.491
+    },
+    "iwl_train": {
+      "episodes": 5000,
+      "full_accuracy": 0.0
+    },
+    "iwl_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.0
+    }
+  },
+  "10011": {
+    "ciwl_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.4664,
+      "restricted_accuracy": 0.8836
+    },
+    "flip_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.2382,
+      "memorized_accuracy": 0.1312,
+      "restricted_accuracy": 0.552
+    },
+    "icl_heldout": {
+      "episodes": 5000,
+      "full_accuracy": 0.2862,
+      "restricted_accuracy": 0.8778
+    },
+    "icl_known": {
+      "episodes": 5000,
+      "full_accuracy": 0.2928,
+      "memorized_accuracy": 0.0112,
+      "restricted_accuracy": 0.9188
+    },
+    "iwl_train": {
+      "episodes": 5000,
+      "full_accuracy": 0.04
+    },
+    "iwl_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.0344
+    }
+  },
+  "625000": {
+    "ciwl_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.6246,
+      "restricted_accuracy": 0.9966
+    },
+    "flip_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.0002,
+      "memorized_accuracy": 0.617,
+      "restricted_accuracy": 0.0028
+    },
+    "icl_heldout": {
+      "episodes": 5000,
+      "full_accuracy": 0.0006,
+      "restricted_accuracy": 0.5096
+    },
+    "icl_known": {
+      "episodes": 5000,
+      "full_accuracy": 0.0004,
+      "memorized_accuracy": 0.3554,
+      "restricted_accuracy": 0.509
+    },
+    "iwl_train": {
+      "episodes": 5000,
+      "full_accuracy": 0.9274
+    },
+    "iwl_val": {
+      "episodes": 5000,
+      "full_accuracy": 0.355
+    }
+  }
+}

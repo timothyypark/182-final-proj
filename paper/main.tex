@@ -82,68 +82,19 @@ Our question is: does the ratio of the attention learning rate to the embedding/
 \end{equation}
 where $\hat m_g, \hat v_g$ are the bias-corrected first and second moments of that group's gradient. Since Adam's update size is roughly $\eta_g$ per coordinate regardless of gradient scale, $\eta_g$ directly sets how fast each group moves, and we call $r = \lra / \lrc$ the learning-rate ratio. ICL needs attention to match the query to its context image and copy that image's label, while IWL relies heavily on the control parameters. The split is not perfectly clean (IWL also uses attention; Section~\ref{sec:circuits}), but each strategy's bottleneck lies in a different group.
 
-\paragraph{Training.} AdamW (betas 0.9 and 0.999, no weight decay) at a constant learning rate, with no warmup or clipping; batch size 32; 625,000 steps (20M sequences). Table~\ref{tab:hparams} lists each setting and why it was chosen.
+\paragraph{Training.} AdamW (betas 0.9 and 0.999, no weight decay) at a constant learning rate, with no warmup or clipping; batch size 32; 625,000 steps (20M sequences). Appendix Table~\ref{tab:hparams} lists each setting and why it was chosen.
 
-\begin{table}[t]
-\caption{Training hyperparameters (main experiments).}
-\label{tab:hparams}
-\centering
-\small
-\begin{tabular}{@{}l>{\raggedright}p{4.1cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
-\toprule
-Setting & Value & Reason \\
-\midrule
-Optimizer & AdamW, $\beta = (0.9, 0.999)$, $\epsilon = 10^{-8}$ & as in \citet{singh2025coopetition} \\
-Weight decay & 0 & weight decay itself preserves ICL \citep{singh2023transient} \\
-Schedule & constant, no warmup or clipping & as in \citet{singh2025coopetition}; LR is the only variable \\
-Batch size & 32 & as in \citet{singh2025coopetition} \\
-Steps & 625,000 (20M sequences) & covers ICL's rise and fall in \citet{singh2025coopetition} \\
-Burstiness & 50\% & ICL and IWL compete directly \\
-Width, layers, heads & 64, 2, 8 & as in \citet{singh2025coopetition} \\
-$\lra$ & $10^{-4}$ to $3\times10^{-3}$ (grid) & Section~\ref{sec:window} sweep brackets the window \\
-$\lrc$ & $3\times10^{-5}$ to $10^{-3}$ (grid); $3\times10^{-4}$ default & default from the optimizer study \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Evaluation.} Every 3,125 steps, each run is scored on fixed banks of 5,000 episodes (Table~\ref{tab:evals}). ICL, CIWL and Flip take the argmax over the two context labels (as in \citealp{chan2022data,singh2025coopetition}), so 0.5 is chance. In ICL episodes the query is always a different drawing from its matching context image.
-
-\begin{table}[t]
-\caption{Evaluations. Each is a bank of 5,000 fixed episodes.}
-\label{tab:evals}
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright}p{2.2cm}>{\raggedright}p{1.9cm}l>{\raggedright}p{3.1cm}>{\raggedright}p{1.5cm}l@{}}
-\toprule
-Eval & Characters & Drawings & Labels & Scored over & Chance \\
-\midrule
-ICL, held-out alphabets & 20 held-out alphabets & any & reassigned to $\{0,1\}$ per episode & 2 context labels & 0.5 \\
-ICL, known characters & training & held-out & reassigned to $\{0,1\}$ & 2 context labels & 0.5 \\
-IWL, training drawings & training & training & true; query class absent from context & all 7,712 & $\approx 0$ \\
-IWL, held-out drawings & training & held-out & as above & all 7,712 & $\approx 0$ \\
-CIWL & training & held-out & query class absent; one context item carries the query's true label & 2 context labels & 0.5 \\
-Flip & training & held-out & the two context labels swapped & 2 context labels & 0.5 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Evaluation.} Every 3,125 steps, each run is scored on fixed banks of 5,000 episodes. \emph{ICL} is measured on held-out alphabets, with the two context labels reassigned to 0 and 1 in each episode, so only the context can give the answer. \emph{IWL} is measured on training characters whose class is absent from the context, over all 7,712 labels, on both training and held-out drawings. ICL takes the argmax over the two context labels (as in \citealp{chan2022data,singh2025coopetition}), so 0.5 is chance. We also track CIWL and Flip episodes \citep{singh2025coopetition}; all evaluations are defined in Appendix Table~\ref{tab:evals}.
 
 \paragraph{Experiments.}
 \begin{enumerate}
   \item \emph{Optimizer study.} AdamW, SGD with momentum or Muon on the attention matrices, with the control parameters on Adam at $3\times10^{-4}$. It used an earlier split (8,440 training classes) with Singh et al.'s evaluations, at 50\% and 100\% burstiness. Three learning rates per optimizer were chosen from a single-seed sweep and run with seeds 0--2 (53 runs at 2 layers, 18 at 4 layers).
   \item \emph{Attention-LR sweep.} Six attention learning rates from $3\times10^{-5}$ to $10^{-2}$, control LR $3\times10^{-4}$, seeds 0--2 (18 runs), with fine-grained early evaluations and attention weight norms.
   \item \emph{Learning-rate grid.} Attention LR in $\{10^{-4}, 3\times10^{-4}, 10^{-3}, 3\times10^{-3}\}$ by control LR in $\{3\times10^{-5}, 10^{-4}, 3\times10^{-4}, 10^{-3}\}$, seeds 0--1 (32 runs, 40 checkpoints each).
-  \item \emph{Circuit analysis.} Because the blocks are attention-only and pre-LayerNorm, the final residual stream at the query position splits exactly into six terms,
-  \begin{equation}
-  h_q = e(x_q) + p_q + \sum_{\ell=1}^{2} \big( a_\ell^{\mathrm{self}} + a_\ell^{\mathrm{ctx}} \big),
-  \end{equation}
-  where $e(x_q)$ is the direct image path, $p_q$ the position embedding, and $a_\ell^{\mathrm{self}}$ and $a_\ell^{\mathrm{ctx}}$ the output of layer $\ell$'s attention read from the query itself and from the context tokens. On every grid checkpoint we measure mean-ablations of each path, each path's contribution to the logit margin, and each group's gradient norm on 4,096 bursty and non-bursty training sequences.
+  \item \emph{Circuit analysis.} On every grid checkpoint, we measure each parameter group's gradient norm on 4,096 bursty and non-bursty training sequences, and mean-ablate the attention read from the context and from the query itself.
   \item \emph{Freeze interventions.} One group's learning rate is set to zero from a chosen step $t_f$ ($\eta_g(t) = 0$ for $t \ge t_f$), compared with the same seed unfrozen: four conditions, seeds 0--1 (8 runs).
 \end{enumerate}
-
-\paragraph{Controls.} Each experiment changes one thing at a time. The sweep varies only $\lra$; the grid varies $\lra$ and $\lrc$ with everything else fixed; each freeze run is compared with the unfrozen run of the same seed, which shares its initialization and data order up to $t_f$. Relative to \citet{singh2025coopetition}, we change the learning rates, the class split (Data) and the evaluations (Table~\ref{tab:evals}); the optimizer study used their split and evaluations.
-
-\paragraph{Error bars.} With 2--3 seeds per setting, a standard deviation would be poorly estimated, so tables report the mean with the [min--max] over seeds and figures draw every seed as a thin line under the mean. This shows the full seed spread, which is what we need to judge whether a difference between settings is larger than seed-to-seed variation.
+Each experiment changes one setting at a time, with everything else held fixed.
 
 \paragraph{Released code and weights.} Code: \url{https://github.com/timothyypark/182-final-proj}. The 32 grid models, with 40 checkpoints each, are at \url{https://huggingface.co/Bnobvey/icl-lr-race-omniglot}.
 
@@ -249,7 +200,7 @@ The same pattern holds across the grid (Figure~\ref{fig:solve}). Runs that solve
 \label{fig:solve}
 \end{figure}
 
-\paragraph{The two groups are not one per strategy.}\label{sec:circuits} Path ablations (Figure~\ref{fig:ablate}) show that ablating context reading ($a_\ell^{\mathrm{ctx}}$) sends ICL to chance and leaves IWL intact, while ablating self-attention ($a_\ell^{\mathrm{self}}$) leaves ICL intact and costs IWL up to a third. So IWL runs through attention on the query's own token, and both parameter groups take part in it: the learning-rate ratio sets the timing of the race, rather than one learning rate per strategy.
+\paragraph{The two groups are not one per strategy.}\label{sec:circuits} Path ablations (Figure~\ref{fig:ablate}) show that ablating context reading sends ICL to chance and leaves IWL intact, while ablating self-attention leaves ICL intact and costs IWL up to a third. So IWL runs through attention on the query's own token, and both parameter groups take part in it: the learning-rate ratio sets the timing of the race, rather than one learning rate per strategy.
 
 \subsection{Causal test: freezing one parameter group}
 \label{sec:freeze}
@@ -322,6 +273,48 @@ A study designed to compare optimizers instead revealed that the learning rate h
 \renewcommand{\thefigure}{A\arabic{figure}}
 \setcounter{table}{0}
 \renewcommand{\thetable}{A\arabic{table}}
+
+\begin{table}[h]
+\caption{Training hyperparameters (main experiments).}
+\label{tab:hparams}
+\centering
+\small
+\begin{tabular}{@{}l>{\raggedright}p{4.1cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Setting & Value & Reason \\
+\midrule
+Optimizer & AdamW, $\beta = (0.9, 0.999)$, $\epsilon = 10^{-8}$ & as in \citet{singh2025coopetition} \\
+Weight decay & 0 & weight decay itself preserves ICL \citep{singh2023transient} \\
+Schedule & constant, no warmup or clipping & as in \citet{singh2025coopetition}; LR is the only variable \\
+Batch size & 32 & as in \citet{singh2025coopetition} \\
+Steps & 625,000 (20M sequences) & covers ICL's rise and fall in \citet{singh2025coopetition} \\
+Burstiness & 50\% & ICL and IWL compete directly \\
+Width, layers, heads & 64, 2, 8 & as in \citet{singh2025coopetition} \\
+$\lra$ & $10^{-4}$ to $3\times10^{-3}$ (grid) & Section~\ref{sec:window} sweep brackets the window \\
+$\lrc$ & $3\times10^{-5}$ to $10^{-3}$ (grid); $3\times10^{-4}$ default & default from the optimizer study \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{Evaluations. Each is a bank of 5,000 fixed episodes.}
+\label{tab:evals}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright}p{2.2cm}>{\raggedright}p{1.9cm}l>{\raggedright}p{3.1cm}>{\raggedright}p{1.5cm}l@{}}
+\toprule
+Eval & Characters & Drawings & Labels & Scored over & Chance \\
+\midrule
+ICL, held-out alphabets & 20 held-out alphabets & any & reassigned to $\{0,1\}$ per episode & 2 context labels & 0.5 \\
+ICL, known characters & training & held-out & reassigned to $\{0,1\}$ & 2 context labels & 0.5 \\
+IWL, training drawings & training & training & true; query class absent from context & all 7,712 & $\approx 0$ \\
+IWL, held-out drawings & training & held-out & as above & all 7,712 & $\approx 0$ \\
+CIWL & training & held-out & query class absent; one context item carries the query's true label & 2 context labels & 0.5 \\
+Flip & training & held-out & the two context labels swapped & 2 context labels & 0.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[h]
 \caption{Optimizer study, 2 layers, mean [min--max] over seeds 0--2.}

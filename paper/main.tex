@@ -27,6 +27,7 @@
 Bowman Novey \And Maitree Meher \And Timothy Park \And Maithreya Gowda \\
 }
 
+\raggedbottom
 \begin{document}
 \maketitle
 
@@ -112,45 +113,45 @@ where $\hat m_g, \hat v_g$ are the bias-corrected first and second moments of th
 The sweep, grid and freeze experiments each change only the learning rates, with everything else held fixed.
 
 \begin{table}[H]
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.43\linewidth}
+\centering
 \caption{Training hyperparameters (main experiments).}
 \label{tab:hparams}
-\centering
-\small
-\begin{tabular}{@{}l>{\raggedright}p{4.1cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\begin{tabular}{@{}>{\raggedright}p{1.4cm}>{\raggedright}p{1.8cm}>{\raggedright\arraybackslash}p{2.35cm}@{}}
 \toprule
 Setting & Value & Reason \\
 \midrule
-Optimizer & AdamW, $\beta = (0.9, 0.999)$, $\epsilon = 10^{-8}$ & Adam settings of \citet{singh2025coopetition} (their LR is $10^{-5}$) \\
+Optimizer & AdamW, $\beta = (0.9, 0.999)$, $\epsilon = 10^{-8}$ & as \citet{singh2025coopetition} (their LR is $10^{-5}$) \\
 Weight decay & 0 & weight decay itself preserves ICL \citep{singh2023transient} \\
-Schedule & constant, no warmup or clipping & as in \citet{singh2025coopetition}; LR is the only variable \\
-Batch size & 32 & as in \citet{singh2025coopetition} \\
-Steps & 625,000 (20M sequences) & same length as the main runs of \citet{singh2025coopetition} \\
+Schedule & constant, no warmup or clipping & LR is the only variable \\
+Batch size & 32 & as \citet{singh2025coopetition} \\
+Steps & 625,000 (20M sequences) & as \citet{singh2025coopetition} \\
 Burstiness & 50\% & ICL and IWL compete directly \\
-Width, layers, heads & 64, 2, 8 & as in \citet{singh2025coopetition} \\
-$\lra$ & $10^{-4}$ to $3\times10^{-3}$ (grid) & Section~\ref{sec:window} sweep brackets the window \\
+Width, layers, heads & 64, 2, 8 & as \citet{singh2025coopetition} \\
+$\lra$ & $10^{-4}$ to $3\times10^{-3}$ (grid) & the sweep (Section~\ref{sec:window}) brackets the window \\
 $\lrc$ & $3\times10^{-5}$ to $10^{-3}$ (grid); $3\times10^{-4}$ default & default from the optimizer study \\
 \bottomrule
 \end{tabular}
-\end{table}
-
-\begin{table}[H]
-\caption{Evaluations. Each is a bank of 5,000 fixed episodes.}
-\label{tab:evals}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright}p{2.2cm}>{\raggedright}p{1.9cm}l>{\raggedright}p{3.1cm}>{\raggedright}p{1.5cm}l@{}}
+\caption{Evaluations, 5,000 fixed episodes each. ``2 labels'': scored over the two context labels (chance 0.5); ``all'': over all 7,712 labels (chance $\approx 0$).}
+\label{tab:evals}
+\begin{tabular}{@{}>{\raggedright}p{1.45cm}>{\raggedright}p{1.25cm}>{\raggedright}p{1.15cm}>{\raggedright}p{1.9cm}l@{}}
 \toprule
-Eval & Characters & Drawings & Labels & Scored over & Chance \\
+Eval & Characters & Drawings & Labels & Scored \\
 \midrule
-ICL, held-out alphabets & 20 held-out alphabets & any & reassigned to $\{0,1\}$ per episode & 2 context labels & 0.5 \\
-ICL, known characters & training & held-out & reassigned to $\{0,1\}$ & 2 context labels & 0.5 \\
-IWL, training drawings & training & training & true; query class absent from context & all 7,712 & $\approx 0$ \\
-IWL, held-out drawings & training & held-out & as above & all 7,712 & $\approx 0$ \\
-CIWL & training & held-out & query class absent; one context item carries the query's true label & 2 context labels & 0.5 \\
-Flip & training & held-out & the two context labels swapped & 2 context labels & 0.5 \\
+ICL, held-out alphabets & 20 held-out alphabets & any & reassigned to $\{0,1\}$ per episode & 2 labels \\
+ICL, known characters & training & held-out & reassigned to $\{0,1\}$ & 2 labels \\
+IWL, training drawings & training & training & true; query class absent from context & all \\
+IWL, held-out drawings & training & held-out & as above & all \\
+CIWL & training & held-out & query class absent; one context item carries the query's true label & 2 labels \\
+Flip & training & held-out & the two context labels swapped & 2 labels \\
 \bottomrule
 \end{tabular}
+\end{minipage}
 \end{table}
 
 %======================================================================
@@ -238,18 +239,20 @@ Freezing also shows what makes ICL fade. At attention LR $10^{-3}$, ICL normally
 
 We set out to compare optimizers and found that the learning rate mattered much more than the optimizer. The two strategies race, and how fast the control parameters learn compared with the attention parameters largely decides whether the attention circuit forms before memorization removes its training signal.
 
-\paragraph{A rough picture.} A simple heuristic fits most of our results. Under Adam each group moves about $\eta_g$ per step, so the control parameters solve the bursty sequences after a number of steps that scales as $1/\lrc$ (Section~\ref{sec:ratio}), and after that the attention gradient is much smaller (Section~\ref{sec:mechanism}). The ICL circuit needs the attention weights to move some distance $D$ before then, which takes about $D/\lra$ steps. ICL therefore forms only if $D/\lra < c/\lrc$ for some constant $c$, that is, if $\lra/\lrc > D/c$. This suggests a threshold on the ratio rather than on either learning rate. The data follow it only roughly: at equal learning rates the outcome also depends on the learning rate itself and on the seed (Section~\ref{sec:ratio}). The same picture explains why onset is fast or never: there is no slow route to ICL, because the gradient is gone once the bursty sequences are solved. Freezing the control group is the limit of an infinite ratio, and it gives ICL even at an attention LR where the baseline has none, but only if the freeze comes before the bursty sequences are solved. The heuristic is only approximate: at attention LR $10^{-3}$, ICL also forms more slowly when the control LR is lower (0.6 is reached at 6,250 steps at control LR $3\times10^{-4}$ but 28,000--41,000 at $3\times10^{-5}$), so the attention LR alone does not set the ICL timescale. It also does not cover the upper edge, where large attention updates grow the weight norm instead of building the circuit.
+\paragraph{Why ICL fades.} ICL is transient in our runs, as in earlier work \citep{singh2023transient}, and the freeze runs point to the cause. The ICL circuit does not decay on its own: with the control parameters frozen at the ICL peak, ICL stays at 0.91 for the rest of training. What changes is the control parameters. They keep moving after the bursty sequences are solved, strengthening the memorized path until it outweighs the context, and they change the inputs that attention reads, so the attention pattern erodes even when the attention weights are frozen. This also suggests why earlier fixes work. Weight decay on the image encoder \citep{singh2023transient} and periodic resets of the embeddings \citep{anand2025dual} both hold back the parameters that memorize, which in our terms slows the control side. It fits the race account of \citet{nguyen2025kinetics}, with the learning rates setting the speed of each side.
 
-\paragraph{Relation to prior work.} This matches the race account of \citet{nguyen2025kinetics}, with the learning rate setting each side's speed. Weight decay on the embedder \citep{singh2023transient} and embedding resets \citep{anand2025dual} may act similarly to a lower $\lrc$, by slowing the control side. With one shared learning rate our runs fall in the mixed zone: ICL appears in 8 of 10 runs at $10^{-4}$ and $3\times10^{-4}$ but in none at $10^{-3}$, so in the standard setup small changes to other settings may tip the outcome either way.
+\paragraph{A rough picture.} A simple heuristic fits most of our results. Under Adam each group moves about $\eta_g$ per step, so the control parameters solve the bursty sequences after a number of steps that scales as $1/\lrc$ (Section~\ref{sec:ratio}), and after that the attention gradient is much smaller (Section~\ref{sec:mechanism}). The ICL circuit needs the attention weights to move some distance $D$ before then, which takes about $D/\lra$ steps. ICL therefore forms only if $D/\lra < c/\lrc$ for some constant $c$, that is, if $\lra/\lrc > D/c$. The same picture explains why onset is fast or never, and why freezing the control group, the limit of an infinite ratio, creates ICL only if the freeze comes before the bursty sequences are solved. The data follow it only roughly; the Limitations list where it fails.
+
+\paragraph{What this means for standard training.} Most studies train every parameter with one learning rate. In our grid this falls in the mixed zone: ICL appears in 8 of 10 runs at $10^{-4}$ and $3\times10^{-4}$ but in none at $10^{-3}$, and seeds disagree. This may be part of why ICL can be hard to reproduce: small changes to other settings, or the seed, can tip the race either way. Separate learning rates are already used for other reasons; $\mu$P, for example, gives the input and output weights their own learning rates \citep{yang2022tensor}, which by our results could also shift the balance between ICL and IWL. In a language model the embeddings and the output layer play the role of our control parameters, so our results predict that lowering their learning rate relative to attention, or slowing them early in training, should favour in-context behaviour. Because ICL can only form before memorization finishes, the early part of training should matter most. We have not tested this outside our setting.
 
 \paragraph{Limitations.}
 \begin{itemize}
   \item \emph{Seeds.} 5 seeds in the grid cells near the boundary and for the four main freeze conditions, 2--3 in the other grid cells and 2 for the freeze-timing steps; no significance tests. Seeds disagree near the boundary (Figure~\ref{fig:grid}) and at freeze steps just after the bursty sequences are solved.
+  \item \emph{What the rough picture does not explain.} At equal learning rates the outcome also depends on the learning rate itself and on the seed, and one seed fails to learn ICL at a ratio of about 3. At attention LR $10^{-3}$, ICL forms more slowly when the control LR is lower (0.6 is reached at 6,250 steps at control LR $3\times10^{-4}$ but 28,000--41,000 at $3\times10^{-5}$), so the attention LR alone does not set the ICL timescale. The upper edge is linked to weight-norm growth and a weak attention gradient, but its cause is not isolated.
   \item \emph{Scope.} One task, model size (2 layers, width 64), burstiness (50\%) and main optimizer (AdamW, constant LR). The effect of the control learning rate is untested at 100\% burstiness or with more layers.
   \item \emph{Optimizer study.} It used an earlier split and evaluations, so its numbers are not directly comparable with the rest.
   \item \emph{Freeze runs.} One learning-rate setting per condition; freezing attention was tested only at the ICL peak.
   \item IWL is still rising at 625,000 steps for low control LRs.
-  \item \emph{Upper edge.} It is linked to weight-norm growth and a weak attention gradient, but its cause is not isolated.
   \item Ablations show what the trained model relies on; the freeze runs carry the causal claims.
 \end{itemize}
 

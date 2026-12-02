@@ -127,8 +127,8 @@ See `docs/related-work.md`.
   - `scripts/eval_step0.py`, `eval_checkpoints.py`: checkpoint evals.
   - `scripts/race_model.py`: the race model.
   - `scripts/export_weights.py`: the Hugging Face export.
-- **Weights:** Hugging Face (above). Full checkpoints with optimizer state exist only on the GCP VM `icl-l4x8`
-  (project `agrosbio`, zone `asia-northeast3-b`), under `~/182-final-proj/runs/`.
+- **Weights:** Hugging Face (above). Full checkpoints with optimizer state exist only on an 8×L4 GPU VM
+  (GCP g2-standard-96), under `~/182-final-proj/runs/`.
 
 ## Reproducing the results
 

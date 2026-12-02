@@ -50,7 +50,8 @@ bash scripts/setup_gpu.sh
 ```
 
 This replaces CPU PyTorch with the CUDA 12.8 build (tested on L4, A100, and
-other Ampere/Ada/Hopper GPUs) without touching `uv.lock`.
+other Ampere/Ada/Hopper GPUs) without touching `uv.lock`. Requires an NVIDIA
+driver that supports CUDA 12.x (check with `nvidia-smi`; driver 525+).
 
 **After running setup_gpu.sh, always use `uv run --no-sync` (or
 `export UV_NO_SYNC=1`).** A plain `uv run` re-syncs to the lockfile and
@@ -58,11 +59,29 @@ silently reinstalls CPU-only torch.
 
 ### Data: Omniglot and ResNet18 features
 
-`scripts/setup.sh` handles Omniglot. It downloads the two official archives from
-`raw.githubusercontent.com`, validates checksums, and writes `images.npy`. On CPU
-this is enough for plotting and dry-runs.
+`scripts/setup.sh` handles all data preparation that can run on CPU:
 
-Training requires frozen ResNet18 features (512-d per image). On a GPU machine:
+1. Downloads the two official Omniglot archives from
+   `https://raw.githubusercontent.com/brendenlake/omniglot/master/python/`
+   (Lake, Salakhutdinov & Tenenbaum, 2015; subject to its own license at that
+   repository), validates checksums, and builds `data/omniglot/images.npy`.
+2. Creates deterministic split manifests for every experiment config (bursty50,
+   bursty50_aug8, paper1600, drawer_bursty50).
+3. Generates immutable evaluation banks: standard banks for the original configs,
+   drawer-split banks for drawer_bursty50, and Singh-style banks for the
+   optimizer study (singh_bursty100 and its derivatives).
+
+To verify the data matches what produced the paper's results, check the hashes
+in any `results/drawer50/runs/**/provenance.json`:
+- `dataset_split_hash` should start with `64608a90` (drawer split)
+- `evaluation_bank_hashes.val` should start with `745f79d2` (drawer eval bank)
+
+For the optimizer study (`results/singh_aug8/runs/**/provenance.json`):
+- `dataset_split_hash` should start with `8cdfa90e`
+- `evaluation_bank_hashes.val` should start with `8e5f7249`
+
+Training requires frozen ResNet18 features (512-d per image). On a GPU machine,
+after running setup.sh and setup_gpu.sh:
 
 ```bash
 uv run --no-sync python -m icl_dynamics.cli extract-features --device cuda
@@ -70,15 +89,16 @@ uv run --no-sync python -m icl_dynamics.cli extract-features --device cuda
 
 This writes `data/omniglot/features.npy` (~530 MB) and `features_meta.json`.
 The ResNet18 uses torchvision's default ImageNet weights. Features are computed
-once and reused by all runs.
+once and reused by all runs. The evaluation banks do not depend on features, so
+setup.sh can run before extract-features.
 
-The evaluation banks for the drawer split are created by setup.sh (via the
-`drawer_bursty50` config) or can be regenerated:
+**CUDA driver:** the CUDA 12.8 wheels require a recent NVIDIA driver. Run
+`nvidia-smi` to check; driver version 525+ is needed for CUDA 12.x.
 
-```bash
-uv run --no-sync python -m icl_dynamics.cli make-eval-banks \
-    --config configs/experiments/drawer_bursty50.yaml
-```
+**Gradient clipping:** the drawer config sets `gradient_clip_norm: 1e10`, which
+is effectively no clipping. The Singh runner
+(`src/icl_dynamics/training/singh_runner.py`) does not implement gradient
+clipping at all, consistent with the paper's description of "no clipping."
 
 ## Experiments
 
@@ -234,17 +254,17 @@ uv run python results/singh_aug8/plot_icl_iwl.py
 | Figure B2 (path ablations) | `fig:ablate` | `scripts/plot_circuit.py` | `results/drawer50/circuit/` | `fig8.png` (from `C1_ablations_attention_sweep.png`) |
 | Figure B3 (sweep curves) | `fig:sweep` | `scripts/plot_drawer50.py` | `results/drawer50/runs/` | `fig1.png` (from `1_icl_iwl_by_lr_log.png`) |
 | Figure B4 (race summary) | `fig:solve` | `scripts/plot_circuit.py` | `results/drawer50/circuit/` | `fig7.png` (from `C6_race_summary.png`) |
-| Table 1 (grid peak ICL) | `tab:grid` | (hand-entered from metric logs) | `results/drawer50/runs/` | -- |
-| Table 2 (freeze) | `tab:freeze` | (hand-entered from freeze logs) | `results/drawer50/freeze_runs/` | -- |
+| Table 1 (grid peak ICL) | `tab:grid` | `scripts/make_tables.py` | `results/drawer50/runs/` | -- |
+| Table 2 (freeze) | `tab:freeze` | `scripts/plot_freeze.py` (writes `freeze_summary.md`) | `results/drawer50/freeze_runs/` | -- |
 | Table B1 (hyperparameters) | `tab:hparams` | -- | -- | -- |
 | Table B2 (evaluations) | `tab:evals` | -- | -- | -- |
 | Table B3 (optimizer study) | `tab:optim` | `results/singh_aug8/compute_measures.py` | `results/singh_aug8/runs/` | -- |
-| Table B4 (sweep) | `tab:sweep` | (hand-entered from metric logs) | `results/drawer50/runs/` | -- |
+| Table B4 (sweep) | `tab:sweep` | `scripts/make_tables.py` | `results/drawer50/runs/` | -- |
 
 Additional result figures in `results/drawer50/figs/` not in the paper:
 `2_ciwl_flip_by_lr*.png`, `3_lr_comparison_by_eval*.png`,
-`6_lr2d_curves.png`, `7_early_checkpoints.png` (= `paper/figs/fig2.png`),
-`4_lr2d_heatmaps.png` (= `paper/figs/fig3.png`),
+`6_lr2d_curves.png`, `7_early_checkpoints.png`,
+`4_lr2d_heatmaps.png`,
 `9_race_model_*.png`, `C2*_margin_decomposition*.png`,
 `C3_gradient_signal_grid.png`, `C4_attention_patterns.png`,
 `C8_freeze_circuits.png`.

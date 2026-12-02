@@ -8,7 +8,7 @@ Design, LR-selection rules and pre-registered measures: `docs/singh-style-run.md
 - **Optimizers:** the compared optimizer acts only on the attention q/k/v/o matrices; all other parameters use a shared Adam control.
 - **Training:** constant LR, 625k steps (20M sequences), batch 32.
 - **Evaluation:** every 3,125 steps on 5,000 episodes each of `icl_singh`, `icl_heldout`, `iwl`, `ciwl` and `flip`. ICL, CIWL and Flip are scored over the context labels only (chance 0.5). IWL is scored over all labels (chance ≈0).
-- **Hardware:** GCE g2-standard-96 (8× L4), `icl-l4x8`, asia-northeast3-b.
+- **Hardware:** an 8×L4 GPU VM (GCP g2-standard-96).
 - **Checkpoints:** about 10 per decade, steps 0–625k, plus `latest`, including model and optimizer state. They are stored only on the VM disk, which persists while the VM is stopped (about 52 GB for the 2-layer runs). They are not on the Mac or in GCS.
 
 ## Experiment 1: 2 layers (53 runs, completed 2026-11-17)

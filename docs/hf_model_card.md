@@ -11,7 +11,7 @@ tags:
 This repo holds the checkpoints for the attention-LR × control-LR grid in our CS 182 project on why learning rate
 changes in-context learning (ICL) versus in-weights learning (IWL).
 
-- **Code, configs, metrics and write-up:** https://github.com/timothyypark/182-final-proj (branch `bnovey`; the
+- **Code, configs, metrics and write-up:** https://github.com/timothyypark/182-final-proj (branch `main`; the
   repo may be private). See `docs/drawer-results.md` (Experiment 2) and `docs/race-model.md`.
 
 ## What's here

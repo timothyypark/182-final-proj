@@ -28,8 +28,6 @@ uv run python results/singh_aug8/plot_icl_iwl.py
 
 echo "--- Copying to paper/figs ---"
 cp "$R/figs/1_icl_iwl_by_lr_log.png"       "$P/fig1.png"
-cp "$R/figs/7_early_checkpoints.png"        "$P/fig2.png"
-cp "$R/figs/4_lr2d_heatmaps.png"            "$P/fig3.png"
 cp "$R/figs/5_ratio_and_iwl_onset.png"      "$P/fig4.png"
 cp "$R/figs/8_attention_weight_norms.png"    "$P/fig5.png"
 cp "$R/figs/C5_rescue_mechanism.png"         "$P/fig6.png"
@@ -38,6 +36,9 @@ cp "$R/figs/C1_ablations_attention_sweep.png" "$P/fig8.png"
 cp results/singh_aug8/figs/4_icl_vs_iwl_bursty50.png "$P/fig_optim.png"
 uv run python scripts/plot_freeze.py --runs results/drawer50/freeze_runs --baselines results/drawer50/runs --out "$R/figs"
 cp "$R/figs/C7_freeze_interventions.png"     "$P/fig9.png"
+
+echo "--- Tables ---"
+uv run python scripts/make_tables.py "$R"
 
 echo "--- Done ---"
 ls -1 "$P"/*.png

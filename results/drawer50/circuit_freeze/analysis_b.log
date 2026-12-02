@@ -1,0 +1,13 @@
+attn0.0001_ctrl0.0003_baseline/seed3: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.0001_ctrl0.0003_baseline/seed3/circuit.jsonl
+attn0.0001_ctrl0.0003_freeze-control@50000/seed0: 40 checkpoints -> results/drawer50/circuit_freeze/attn0.0001_ctrl0.0003_freeze-control@50000/seed0/circuit.jsonl
+attn0.0001_ctrl0.0003_freeze-control@50000/seed2: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.0001_ctrl0.0003_freeze-control@50000/seed2/circuit.jsonl
+attn0.0001_ctrl0.0003_freeze-control@50000/seed4: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.0001_ctrl0.0003_freeze-control@50000/seed4/circuit.jsonl
+attn0.0001_ctrl0.0003_freeze-control@6250/seed1: 40 checkpoints -> results/drawer50/circuit_freeze/attn0.0001_ctrl0.0003_freeze-control@6250/seed1/circuit.jsonl
+attn0.0001_ctrl0.0003_freeze-control@6250/seed3: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.0001_ctrl0.0003_freeze-control@6250/seed3/circuit.jsonl
+attn0.001_ctrl0.0003_baseline/seed2: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.001_ctrl0.0003_baseline/seed2/circuit.jsonl
+attn0.001_ctrl0.0003_baseline/seed4: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.001_ctrl0.0003_baseline/seed4/circuit.jsonl
+attn0.001_ctrl0.0003_freeze-attention@12500/seed1: 40 checkpoints -> results/drawer50/circuit_freeze/attn0.001_ctrl0.0003_freeze-attention@12500/seed1/circuit.jsonl
+attn0.001_ctrl0.0003_freeze-attention@12500/seed3: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.001_ctrl0.0003_freeze-attention@12500/seed3/circuit.jsonl
+attn0.001_ctrl0.0003_freeze-control@12500/seed0: 40 checkpoints -> results/drawer50/circuit_freeze/attn0.001_ctrl0.0003_freeze-control@12500/seed0/circuit.jsonl
+attn0.001_ctrl0.0003_freeze-control@12500/seed2: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.001_ctrl0.0003_freeze-control@12500/seed2/circuit.jsonl
+attn0.001_ctrl0.0003_freeze-control@12500/seed4: 39 checkpoints -> results/drawer50/circuit_freeze/attn0.001_ctrl0.0003_freeze-control@12500/seed4/circuit.jsonl

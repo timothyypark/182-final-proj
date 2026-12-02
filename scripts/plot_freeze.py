@@ -59,7 +59,7 @@ def main():
     keys = sorted(conds)
     fig, axes = plt.subplots(len(keys), len(METRICS), figsize=(5 * len(METRICS), 3.5 * len(keys)), sharex=True)
     axes = np.atleast_2d(axes)
-    lines = ["| attn LR | ctrl LR | frozen | at step | seeds | steps done | ICL peak (frozen / baseline) | ICL at end (frozen / baseline) | IWL val at end (frozen / baseline) | flip memorized at end (frozen / baseline) |",
+    lines = ["| attn LR | ctrl LR | frozen | at step | seeds | min steps compared | ICL peak (frozen / baseline) | ICL at end (frozen / baseline) | IWL val at end (frozen / baseline) | flip memorized at end (frozen / baseline) |",
              "|---|---|---|---|---|---|---|---|---|---|"]
     for i, k in enumerate(keys):
         attn, ctrl, group, at = k
@@ -74,13 +74,14 @@ def main():
                 ax.plot(xb, yb, color="#9aa5b1", lw=1.6, label="baseline (no freeze)" if n == 0 else None)
                 ax.plot(xf, yf, color="#eb6834" if group == "control" else "#2a78d6", lw=1.8,
                         label=f"{group} frozen at {at:,}" if n == 0 else None)
+                n = min(len(yf), len(yb))  # seeds 2-4 stopped early; compare frozen and baseline at the same step
                 if j == 0:
-                    stats["steps"].append(xf[-1]); stats["peak_f"].append(yf.max()); stats["peak_b"].append(yb[: len(yf)].max())
-                    stats["end_f"].append(yf[-1]); stats["end_b"].append(yb[len(yf) - 1])
+                    stats["steps"].append(xf[n - 1]); stats["peak_f"].append(yf[:n].max()); stats["peak_b"].append(yb[:n].max())
+                    stats["end_f"].append(yf[n - 1]); stats["end_b"].append(yb[n - 1])
                 if j == 1:
-                    stats["iwl_f"].append(yf[-1]); stats["iwl_b"].append(yb[len(yf) - 1])
+                    stats["iwl_f"].append(yf[n - 1]); stats["iwl_b"].append(yb[n - 1])
                 if j == 2:
-                    stats["mem_f"].append(yf[-1]); stats["mem_b"].append(yb[len(yf) - 1])
+                    stats["mem_f"].append(yf[n - 1]); stats["mem_b"].append(yb[n - 1])
             ax.axvline(at, color="#444", lw=0.8, ls=(0, (2, 2)))
             if chance:
                 ax.axhline(chance, color="#444", ls=(0, (1, 1.5)), lw=1)

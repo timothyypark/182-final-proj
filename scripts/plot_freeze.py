@@ -41,6 +41,7 @@ def curve(path, bank, key):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True); ap.add_argument("--baselines", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--conditions", choices=["original", "timing", "all"], default="original")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     conds = defaultdict(list)  # (attn, ctrl, group, at) -> [(seed, validation path)]
@@ -63,24 +64,61 @@ def main():
             conds[(cfg["optimizer"]["lr"], cfg["optimizer"]["control"]["lr"], fz["group"], fz["at_step"])].append(
                 (cfg["seeds"]["initialization"], v))
     keys = sorted(conds)
-    fig, axes = plt.subplots(len(keys), len(METRICS), figsize=(5 * len(METRICS), 3.5 * len(keys)), sharex=True)
-    axes = np.atleast_2d(axes)
+    ORIGINAL = {(0.0001, 0.0003, "control", 6250), (0.0001, 0.0003, "control", 50000),
+                (0.001, 0.0003, "control", 12500), (0.001, 0.0003, "treatment", 12500)}
+    TIMING = {(0.0001, 0.0003, "control", 9375), (0.0001, 0.0003, "control", 12500),
+              (0.0001, 0.0003, "control", 18750), (0.0001, 0.0003, "control", 25000)}
+    if a.conditions == "original":
+        fig_keys = [k for k in keys if k in ORIGINAL]
+    elif a.conditions == "timing":
+        fig_keys = [k for k in keys if k in TIMING]
+    else:
+        fig_keys = keys
+
+    def _plot_rows(plot_keys):
+        fig, axes = plt.subplots(len(plot_keys), len(METRICS), figsize=(5 * len(METRICS), 3.5 * len(plot_keys)), sharex=True)
+        axes = np.atleast_2d(axes)
+        for i, k in enumerate(plot_keys):
+            attn, ctrl, group, at = k
+            for j, (bank, key, title, chance) in enumerate(METRICS):
+                ax = axes[i, j]
+                for n, (seed, v) in enumerate(sorted(conds[k])):
+                    base = os.path.join(a.baselines, f"attn{attn:g}_ctrl{ctrl:g}", f"seed{seed}", "validation.jsonl")
+                    if not os.path.exists(base):
+                        base = local_base[(attn, ctrl, seed)]
+                    xb, yb = curve(base, bank, key); xf, yf = curve(v, bank, key)
+                    ax.plot(xb, yb, color="#9aa5b1", lw=1.6, label="baseline (no freeze)" if n == 0 else None)
+                    ax.plot(xf, yf, color="#eb6834" if group == "control" else "#2a78d6", lw=1.8,
+                            label=f"{group} frozen at {at:,}" if n == 0 else None)
+                ax.axvline(at, color="#444", lw=0.8, ls=(0, (2, 2)))
+                if chance:
+                    ax.axhline(chance, color="#444", ls=(0, (1, 1.5)), lw=1)
+                ax.set_xscale("log"); ax.set_xlim(900, 7e5); ax.set_ylim(-0.02, 1.02)
+                ax.set_title(f"attn {attn:g} · ctrl {ctrl:g} · {title}")
+                if i == len(plot_keys) - 1:
+                    ax.set_xlabel("training step (log)")
+                if j == 0:
+                    ax.legend(loc="upper left", fontsize=8.5)
+        fig.suptitle("Causal test: freezing one parameter group mid-training (each line is one seed; baseline = same seed, no freeze)",
+                     x=0.01, ha="left", fontsize=14, color=INK)
+        fig.tight_layout(rect=(0, 0, 1, 0.96))
+        return fig
+
+    fig = _plot_rows(fig_keys)
+    fig.savefig(f"{a.out}/C7_freeze_interventions.png", dpi=110)
+
     lines = ["| attn LR | ctrl LR | frozen | at step | seeds | min steps compared | ICL peak (frozen / baseline) | ICL at end (frozen / baseline) | IWL val at end (frozen / baseline) | flip memorized at end (frozen / baseline) |",
              "|---|---|---|---|---|---|---|---|---|---|"]
-    for i, k in enumerate(keys):
+    for k in keys:
         attn, ctrl, group, at = k
         stats = defaultdict(list)
-        for j, (bank, key, title, chance) in enumerate(METRICS):
-            ax = axes[i, j]
-            for n, (seed, v) in enumerate(sorted(conds[k])):
-                base = os.path.join(a.baselines, f"attn{attn:g}_ctrl{ctrl:g}", f"seed{seed}", "validation.jsonl")
-                if not os.path.exists(base):
-                    base = local_base[(attn, ctrl, seed)]
+        for n_idx, (seed, v) in enumerate(sorted(conds[k])):
+            base = os.path.join(a.baselines, f"attn{attn:g}_ctrl{ctrl:g}", f"seed{seed}", "validation.jsonl")
+            if not os.path.exists(base):
+                base = local_base[(attn, ctrl, seed)]
+            for j, (bank, key, title, chance) in enumerate(METRICS):
                 xb, yb = curve(base, bank, key); xf, yf = curve(v, bank, key)
-                ax.plot(xb, yb, color="#9aa5b1", lw=1.6, label="baseline (no freeze)" if n == 0 else None)
-                ax.plot(xf, yf, color="#eb6834" if group == "control" else "#2a78d6", lw=1.8,
-                        label=f"{group} frozen at {at:,}" if n == 0 else None)
-                n = min(len(yf), len(yb))  # seeds 2-4 stopped early; compare frozen and baseline at the same step
+                n = min(len(yf), len(yb))
                 if j == 0:
                     stats["steps"].append(xf[n - 1]); stats["peak_f"].append(yf[:n].max()); stats["peak_b"].append(yb[:n].max())
                     stats["end_f"].append(yf[n - 1]); stats["end_b"].append(yb[n - 1])
@@ -88,22 +126,10 @@ def main():
                     stats["iwl_f"].append(yf[n - 1]); stats["iwl_b"].append(yb[n - 1])
                 if j == 2:
                     stats["mem_f"].append(yf[n - 1]); stats["mem_b"].append(yb[n - 1])
-            ax.axvline(at, color="#444", lw=0.8, ls=(0, (2, 2)))
-            if chance:
-                ax.axhline(chance, color="#444", ls=(0, (1, 1.5)), lw=1)
-            ax.set_xscale("log"); ax.set_xlim(900, 7e5); ax.set_ylim(-0.02, 1.02)
-            ax.set_title(f"attn {attn:g} · ctrl {ctrl:g} · {title}")
-            if i == len(keys) - 1:
-                ax.set_xlabel("training step (log)")
-            if j == 0:
-                ax.legend(loc="upper left", fontsize=8.5)
-        f = lambda s: (f"{np.mean(stats[s + '_f']):.2f} ± {np.std(stats[s + '_f']):.2f} / "
-                       f"{np.mean(stats[s + '_b']):.2f} ± {np.std(stats[s + '_b']):.2f}")
+        f = lambda s: (f"{np.mean(stats[s + '_f']):.2f} ± {np.std(stats[s + '_f'], ddof=1):.2f} / "
+                       f"{np.mean(stats[s + '_b']):.2f} ± {np.std(stats[s + '_b'], ddof=1):.2f}")
         lines.append(f"| {attn:g} | {ctrl:g} | {group} | {at:,} | {len(conds[k])} | {int(min(stats['steps'])):,} | "
                      f"{f('peak')} | {f('end')} | {f('iwl')} | {f('mem')} |")
-    fig.suptitle("Causal test: freezing one parameter group mid-training (each line is one seed; baseline = same seed, no freeze)",
-                 x=0.01, ha="left", fontsize=14, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.96)); fig.savefig(f"{a.out}/C7_freeze_interventions.png", dpi=110)
     open(f"{a.out}/freeze_summary.md", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
 
 

@@ -60,7 +60,7 @@ def series(recs, ev, key):
 
 
 def grid_runs(a, c):
-    return [r for r in runs if np.isclose(r["att"], a) and np.isclose(r["ctrl"], c) and r["seed"] in (0, 1)]
+    return [r for r in runs if np.isclose(r["att"], a) and np.isclose(r["ctrl"], c)]
 
 
 def first_at(recs, ev, key, thr):
@@ -89,14 +89,26 @@ def heatmap(ax, values, title, fmt, cmap, vmin, vmax, note=None):
     return im
 
 
+peak_all = [[[] for _ in CTRL] for _ in ATT]
+iwl_on_all = [[[] for _ in CTRL] for _ in ATT]
 peak = np.full((4, 4), np.nan)
+peak_sd = np.full((4, 4), np.nan)
 iwl_on = np.full((4, 4), np.nan)
+iwl_on_sd = np.full((4, 4), np.nan)
 iwl_fin = np.full((4, 4), np.nan)
 for i, a in enumerate(ATT):
     for j, c in enumerate(CTRL):
         g = grid_runs(a, c)
-        peak[i, j] = np.mean([series(r["recs"], "icl_heldout", "restricted_accuracy")[1].max() for r in g])
-        iwl_on[i, j] = np.nanmean([first_at(r["recs"], "iwl_train", "full_accuracy", 0.1) for r in g])
+        if not g:
+            continue
+        pv = [series(r["recs"], "icl_heldout", "restricted_accuracy")[1].max() for r in g]
+        peak_all[i][j] = pv
+        peak[i, j] = np.mean(pv)
+        peak_sd[i, j] = np.std(pv, ddof=1) if len(pv) > 1 else 0
+        ov = [first_at(r["recs"], "iwl_train", "full_accuracy", 0.1) for r in g]
+        iwl_on_all[i][j] = ov
+        iwl_on[i, j] = np.nanmean(ov)
+        iwl_on_sd[i, j] = np.nanstd(ov, ddof=1) if len(ov) > 1 else 0
         iwl_fin[i, j] = np.mean([series(r["recs"], "iwl_train", "full_accuracy")[1][-1] for r in g])
 
 fig, axes = plt.subplots(1, 3, figsize=(16, 5))
@@ -109,7 +121,7 @@ for ax in axes:  # diagonal = equal attention/control LR ratio
     ax.plot([0.5, 3.5], [-0.5, 2.5], color=ORANGE, linewidth=1.2, linestyle="--")
     ax.set_xlim(-0.5, 3.5)
     ax.set_ylim(-0.5, 3.5)
-fig.suptitle("Attention LR x control LR grid (AdamW, 50% bursty, mean of seeds 0-1)", fontsize=12, color=INK,
+fig.suptitle("Attention LR x control LR grid (AdamW, 50% bursty, mean over all seeds)", fontsize=12, color=INK,
              x=0.01, ha="left")
 fig.text(0.01, 0.01, "Dashed orange line: attention LR = 1x control LR (cells on a diagonal share the same ratio).",
          fontsize=8, color=MUTED)
@@ -125,26 +137,49 @@ markers = {1e-4: "o", 3e-4: "s", 1e-3: "^", 3e-3: "D"}
 cols = {1e-4: BLUE, 3e-4: ORANGE, 1e-3: AQUA, 3e-3: YELLOW}
 for i, a in enumerate(ATT):
     ratio = [a / c for c in CTRL]
-    ax.plot(ratio, peak[i], marker=markers[a], color=cols[a], linewidth=1.5, markersize=8,
-            label=f"attention LR {a:g}")
+    unstable = np.isclose(a, 3e-3)
+    color = MUTED if unstable else cols[a]
+    ls = "--" if unstable else "-"
+    label = f"attention LR {a:g}" + (" (unstable)" if unstable else "")
+    for j in range(len(CTRL)):
+        for v in peak_all[i][j]:
+            ax.plot(ratio[j], v, marker=markers[a], color=color, markersize=3, alpha=0.25, zorder=1)
+    valid = np.isfinite(peak[i])
+    r_valid = np.array([ratio[j] for j in range(len(CTRL)) if valid[j]])
+    m_valid = peak[i][valid]
+    lo = np.array([m - min(peak_all[i][j]) for j, m in zip(np.flatnonzero(valid), m_valid)])
+    hi = np.array([max(peak_all[i][j]) - m for j, m in zip(np.flatnonzero(valid), m_valid)])
+    ax.errorbar(r_valid, m_valid, yerr=[lo, hi], marker=markers[a], color=color, linewidth=1.5, markersize=8,
+                linestyle=ls, label=label, capsize=3, zorder=2)
 ax.set_xscale("log")
 ax.axhline(0.5, color=MUTED, linewidth=0.8, linestyle=(0, (1, 2)))
 ax.set_xlabel("attention LR / control LR", fontsize=9, color=INK)
 ax.set_ylabel("peak held-out ICL", fontsize=9, color=INK)
-ax.set_title("ICL appears once attention LR is a few x the control LR", fontsize=10, color=INK, loc="left")
-ax.legend(fontsize=8, frameon=False)
+ax.set_title("Peak ICL against the ratio of the two learning rates\n(mean; bars = min–max over seeds; dots = individual seeds)",
+             fontsize=10, color=INK, loc="left")
+ax.legend(fontsize=8, frameon=False, loc="upper left")
 ax = axes[1]
 style(ax)
 for i, a in enumerate(ATT):
-    ax.plot(CTRL, iwl_on[i], marker=markers[a], color=cols[a], linewidth=1.5, markersize=8,
-            label=f"attention LR {a:g}")
+    unstable = np.isclose(a, 3e-3)
+    color = MUTED if unstable else cols[a]
+    ls = "--" if unstable else "-"
+    label = f"attention LR {a:g}" + (" (unstable)" if unstable else "")
+    valid = np.isfinite(iwl_on[i])
+    c_valid = np.array([CTRL[j] for j in range(len(CTRL)) if valid[j]])
+    m_valid = iwl_on[i][valid]
+    idx = np.flatnonzero(valid)
+    lo = np.array([m - np.nanmin(iwl_on_all[i][j]) for j, m in zip(idx, m_valid)])
+    hi = np.array([np.nanmax(iwl_on_all[i][j]) - m for j, m in zip(idx, m_valid)])
+    ax.errorbar(c_valid, m_valid, yerr=[lo, hi], marker=markers[a], color=color, linewidth=1.5, markersize=8,
+                linestyle=ls, label=label, capsize=3)
 ref = iwl_on[1, 2] * (3e-4 / np.array(CTRL))
 ax.plot(CTRL, ref, color=MUTED, linestyle="--", linewidth=1, label="slope -1 (onset ~ 1/control LR)")
 ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlabel("control LR", fontsize=9, color=INK)
 ax.set_ylabel("step when IWL-train first reaches 0.1", fontsize=9, color=INK)
-ax.set_title("IWL timing is set by the control LR", fontsize=10, color=INK, loc="left")
+ax.set_title("IWL timing follows the control LR\n(mean; bars = min–max over seeds)", fontsize=10, color=INK, loc="left")
 ax.legend(fontsize=8, frameon=False)
 fig.tight_layout()
 fig.savefig(OUT / "5_ratio_and_iwl_onset.png", dpi=150)
@@ -171,7 +206,7 @@ for i, a in enumerate(reversed(ATT)):
 handles, labels = axes[0, 0].get_legend_handles_labels()
 fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.965))
 fig.suptitle("Curves for every grid cell (rows: attention LR, high at top; columns: control LR). "
-             "Both seeds drawn.", fontsize=12, color=INK, x=0.01, ha="left")
+             "All seeds drawn.", fontsize=12, color=INK, x=0.01, ha="left")
 fig.tight_layout(rect=(0, 0, 1, 0.94))
 fig.savefig(OUT / "6_lr2d_curves.png", dpi=130)
 plt.close(fig)

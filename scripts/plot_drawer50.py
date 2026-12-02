@@ -83,8 +83,9 @@ def panel_grid(series, title, fname, chance=True, scale="linear"):
                 curves = [(st[st > 0], v[st > 0]) for st, v in curves]
             for steps, v in curves:
                 ax.plot(steps, v, color=color, linestyle=ls, linewidth=0.7, alpha=0.3)
-            steps = curves[0][0]
-            mean = np.mean([v for _, v in curves], axis=0)
+            min_len = min(len(v) for _, v in curves)
+            steps = curves[0][0][-min_len:]
+            mean = np.mean([v[-min_len:] for _, v in curves], axis=0)
             ax.plot(steps, mean, color=color, linestyle=ls, linewidth=2, label=label)
         set_x(ax, scale)
         ax.set_ylim(0, 1.02)
@@ -97,7 +98,7 @@ def panel_grid(series, title, fname, chance=True, scale="linear"):
     fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, fontsize=9,
                bbox_to_anchor=(0.5, 0.955))
     fig.suptitle(title, fontsize=12, color=INK, x=0.01, ha="left")
-    fig.text(0.01, 0.005, "Thick = mean of seeds 0-2, thin = individual seeds. ICL/CIWL/Flip scored over the "
+    fig.text(0.01, 0.005, "Thick = mean, thin = individual seeds. ICL/CIWL/Flip scored over the "
              "2 context labels (chance 0.5, dotted); IWL over all 7,712 labels (chance ~0).",
              fontsize=8, color=MUTED)
     fig.tight_layout(rect=(0, 0.02, 1, 0.92))
@@ -114,14 +115,15 @@ def by_eval(series, fname, scale="linear"):
             curves = [r[(e, k)] for r in runs[lr]]
             if scale == "log":  # step 0 has no place on a log axis
                 curves = [(st[st > 0], v[st > 0]) for st, v in curves]
-            mean = np.mean([v for _, v in curves], axis=0)
+            min_len = min(len(v) for _, v in curves)
+            mean = np.mean([v[-min_len:] for _, v in curves], axis=0)
             shade = plt.cm.Blues(0.35 + 0.6 * i / (len(lrs) - 1))
-            ax.plot(curves[0][0], mean, color=shade, linewidth=1.8, label=f"{lr:g}")
+            ax.plot(curves[0][0][-min_len:], mean, color=shade, linewidth=1.8, label=f"{lr:g}")
         set_x(ax, scale)
         ax.set_ylim(0, 1.02)
         ax.set_title(label, fontsize=10, color=INK, loc="left")
         ax.set_xlabel("training step", fontsize=9, color=INK)
-    axes[0].set_ylabel("accuracy (mean of 3 seeds)", fontsize=9, color=INK)
+    axes[0].set_ylabel("accuracy (mean over seeds)", fontsize=9, color=INK)
     axes[-1].legend(title="AdamW LR", fontsize=8, title_fontsize=8, frameon=False, loc="upper left",
                     bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout()

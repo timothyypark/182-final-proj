@@ -36,8 +36,10 @@ cp "$R/figs/C1_ablations_attention_sweep.png" "$P/fig8.png"
 cp results/singh_aug8/figs/4_icl_vs_iwl_bursty50.png "$P/fig_optim.png"
 uv run python scripts/plot_loss.py "$R"
 cp "$R/figs/A_training_loss.png"             "$P/fig_loss.png"
-uv run python scripts/plot_freeze.py --runs results/drawer50/freeze_runs --baselines results/drawer50/runs --out "$R/figs"
+uv run python scripts/plot_freeze.py --runs results/drawer50/freeze_runs --baselines results/drawer50/runs --out "$R/figs" --conditions original
 cp "$R/figs/C7_freeze_interventions.png"     "$P/fig9.png"
+uv run python scripts/plot_freeze_timing.py --freeze results/drawer50/freeze_runs --baselines results/drawer50/runs --circuit "$R/circuit/attn0.0001_ctrl0.0003" --out "$R/figs"
+cp "$R/figs/C9_freeze_timing.png"            "$P/fig_freeze_timing.png"
 
 echo "--- Tables ---"
 uv run python scripts/make_tables.py "$R"

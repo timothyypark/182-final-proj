@@ -49,8 +49,12 @@ def final_val(recs, ev, key):
 def tab_grid(runs, seeds):
     ATT = [3e-3, 1e-3, 3e-4, 1e-4]
     CTRL = [3e-5, 1e-4, 3e-4, 1e-3]
+    use_all = seeds == "all"
 
-    print("## tab:grid  (peak held-out ICL, mean over seeds %s)\n" % ",".join(map(str, seeds)))
+    if use_all:
+        print("## tab:grid  (peak held-out ICL, mean +/- s.d. over all seeds)\n")
+    else:
+        print("## tab:grid  (peak held-out ICL, mean over seeds %s)\n" % ",".join(map(str, seeds)))
     header = "| Attention LR \\ control LR | " + " | ".join(f"{c:g}" for c in CTRL) + " |"
     sep = "|---|" + "|".join(["---"] * len(CTRL)) + "|"
     print(header)
@@ -58,10 +62,17 @@ def tab_grid(runs, seeds):
     for a in ATT:
         vals = []
         for c in CTRL:
-            g = [r for r in runs if np.isclose(r["att"], a) and np.isclose(r["ctrl"], c) and r["seed"] in seeds]
+            if use_all:
+                g = [r for r in runs if np.isclose(r["att"], a) and np.isclose(r["ctrl"], c)]
+            else:
+                g = [r for r in runs if np.isclose(r["att"], a) and np.isclose(r["ctrl"], c) and r["seed"] in seeds]
             if g:
-                v = np.mean([peak_icl(r["recs"]) for r in g])
-                vals.append(f"{v:.2f}")
+                v_list = [peak_icl(r["recs"]) for r in g]
+                mean = np.mean(v_list)
+                if use_all and len(g) > 1:
+                    vals.append(f"{mean:.2f} +/- {np.std(v_list, ddof=1):.2f} (n={len(g)})")
+                else:
+                    vals.append(f"{mean:.2f}")
             else:
                 vals.append("--")
         print(f"| {a:g} | " + " | ".join(vals) + " |")
@@ -71,12 +82,19 @@ def tab_grid(runs, seeds):
 def tab_sweep(runs, seeds):
     LRS = [3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2]
     CTRL_LR = 3e-4
+    use_all = seeds == "all"
 
-    print("## tab:sweep  (control LR %g, seeds %s)\n" % (CTRL_LR, ",".join(map(str, seeds))))
+    if use_all:
+        print("## tab:sweep  (control LR %g, all seeds)\n" % CTRL_LR)
+    else:
+        print("## tab:sweep  (control LR %g, seeds %s)\n" % (CTRL_LR, ",".join(map(str, seeds))))
     print("| Attention LR | Peak held-out ICL | Final IWL, training drawings | Final IWL, held-out drawings |")
     print("|---|---|---|---|")
     for lr in LRS:
-        g = [r for r in runs if np.isclose(r["att"], lr) and np.isclose(r["ctrl"], CTRL_LR) and r["seed"] in seeds]
+        if use_all:
+            g = [r for r in runs if np.isclose(r["att"], lr) and np.isclose(r["ctrl"], CTRL_LR)]
+        else:
+            g = [r for r in runs if np.isclose(r["att"], lr) and np.isclose(r["ctrl"], CTRL_LR) and r["seed"] in seeds]
         if not g:
             print(f"| {lr:g} | -- | -- | -- |")
             continue
@@ -84,23 +102,24 @@ def tab_sweep(runs, seeds):
         iwl_train = [final_val(r["recs"], "iwl_train", "full_accuracy") for r in g]
         iwl_val = [final_val(r["recs"], "iwl_val", "full_accuracy") for r in g]
 
+        n = len(g)
         mean_p = np.mean(peaks)
-        if len(seeds) > 3:
-            p_str = f"{mean_p:.2f} +/- {np.std(peaks):.2f}"
-        elif len(g) > 1 and max(peaks) - min(peaks) > 0.02:
+        if use_all and n > 1:
+            p_str = f"{mean_p:.2f} +/- {np.std(peaks, ddof=1):.2f} (n={n})"
+        elif n > 1 and max(peaks) - min(peaks) > 0.02:
             p_str = f"{mean_p:.2f} [{min(peaks):.2f}--{max(peaks):.2f}]"
         else:
             p_str = f"{mean_p:.2f}"
 
         mean_it = np.mean(iwl_train)
-        if len(seeds) > 3:
-            it_str = f"{mean_it:.2f} +/- {np.std(iwl_train):.2f}"
+        if use_all and n > 1:
+            it_str = f"{mean_it:.2f} +/- {np.std(iwl_train, ddof=1):.2f} (n={n})"
         else:
             it_str = f"{mean_it:.2f}"
 
         mean_iv = np.mean(iwl_val)
-        if len(seeds) > 3:
-            iv_str = f"{mean_iv:.2f} +/- {np.std(iwl_val):.2f}"
+        if use_all and n > 1:
+            iv_str = f"{mean_iv:.2f} +/- {np.std(iwl_val, ddof=1):.2f} (n={n})"
         else:
             iv_str = f"{mean_iv:.2f}"
 
@@ -121,7 +140,10 @@ def main():
         print(f"No runs found under {root}/runs/", file=sys.stderr)
         sys.exit(1)
 
-    if args.seeds is not None:
+    if args.seeds == "all":
+        grid_seeds = "all"
+        sweep_seeds = "all"
+    elif args.seeds is not None:
         seeds = list(map(int, args.seeds.split(",")))
         grid_seeds = seeds
         sweep_seeds = seeds

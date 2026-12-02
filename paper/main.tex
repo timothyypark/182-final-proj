@@ -5,6 +5,7 @@
 \usepackage{url}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{xcolor}
 \usepackage{array}
 \usepackage{amsmath,amssymb}
@@ -96,7 +97,17 @@ where $\hat m_g, \hat v_g$ are the bias-corrected first and second moments of th
 
 \paragraph{Evaluation.} Every 3,125 steps, each run is scored on fixed banks of 5,000 episodes. \emph{ICL} is measured on held-out alphabets, with the two context labels reassigned to 0 and 1 in each episode, so only the context can give the answer. \emph{IWL} is measured on training characters whose class is absent from the context, over all 7,712 labels, on both training and held-out drawings. ICL takes the argmax over the two context labels (as in \citealp{chan2022data,singh2025coopetition}), so 0.5 is chance. We also track CIWL and Flip episodes \citep{singh2025coopetition}; all evaluations are defined in Table~\ref{tab:evals}. We report accuracy on these held-out sets rather than loss. The training loss falls smoothly throughout training, even while ICL rises and fades, and it looks almost the same in runs that do and do not learn ICL (Appendix Figure~\ref{fig:loss}), so it does not show which strategy the model uses. Held-out loss was not logged.
 
-\begin{table}[t]
+\paragraph{Experiments.}
+\begin{enumerate}
+  \item \emph{Optimizer study.} AdamW, SGD with momentum or Muon on the attention matrices, with the control parameters on Adam at $3\times10^{-4}$. It used an earlier split (8,440 training classes) with Singh et al.'s evaluations, at 50\% and 100\% burstiness. Two or three learning rates per optimizer were chosen from a single-seed sweep and run with seeds 0--2 (51 runs at 2 layers; 18 at 4 layers, one learning rate per optimizer).
+  \item \emph{Attention-LR sweep.} Six attention learning rates from $3\times10^{-5}$ to $10^{-2}$, control LR $3\times10^{-4}$, seeds 0--2 (18 runs), with fine-grained early evaluations and attention weight norms.
+  \item \emph{Learning-rate grid.} Attention LR in $\{10^{-4}, 3\times10^{-4}, 10^{-3}, 3\times10^{-3}\}$ by control LR in $\{3\times10^{-5}, 10^{-4}, 3\times10^{-4}, 10^{-3}\}$, seeds 0--1 (32 runs, 40 checkpoints each).
+  \item \emph{Circuit analysis.} On every grid checkpoint, we measure each parameter group's gradient norm on a batch of 4,096 training sequences, split into bursty and non-bursty, and mean-ablate the attention read from the context and from the query itself.
+  \item \emph{Freeze interventions.} One group's learning rate is set to zero from a chosen step $t_f$ ($\eta_g(t) = 0$ for $t \ge t_f$), compared with an unfrozen run of the same seed: four conditions, seeds 0--1 (8 runs).
+\end{enumerate}
+The sweep, grid and freeze experiments each change only the learning rates, with everything else held fixed.
+
+\begin{table}[H]
 \caption{Training hyperparameters (main experiments).}
 \label{tab:hparams}
 \centering
@@ -118,7 +129,7 @@ $\lrc$ & $3\times10^{-5}$ to $10^{-3}$ (grid); $3\times10^{-4}$ default & defaul
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Evaluations. Each is a bank of 5,000 fixed episodes.}
 \label{tab:evals}
 \centering
@@ -137,16 +148,6 @@ Flip & training & held-out & the two context labels swapped & 2 context labels &
 \bottomrule
 \end{tabular}
 \end{table}
-
-\paragraph{Experiments.}
-\begin{enumerate}
-  \item \emph{Optimizer study.} AdamW, SGD with momentum or Muon on the attention matrices, with the control parameters on Adam at $3\times10^{-4}$. It used an earlier split (8,440 training classes) with Singh et al.'s evaluations, at 50\% and 100\% burstiness. Two or three learning rates per optimizer were chosen from a single-seed sweep and run with seeds 0--2 (51 runs at 2 layers; 18 at 4 layers, one learning rate per optimizer).
-  \item \emph{Attention-LR sweep.} Six attention learning rates from $3\times10^{-5}$ to $10^{-2}$, control LR $3\times10^{-4}$, seeds 0--2 (18 runs), with fine-grained early evaluations and attention weight norms.
-  \item \emph{Learning-rate grid.} Attention LR in $\{10^{-4}, 3\times10^{-4}, 10^{-3}, 3\times10^{-3}\}$ by control LR in $\{3\times10^{-5}, 10^{-4}, 3\times10^{-4}, 10^{-3}\}$, seeds 0--1 (32 runs, 40 checkpoints each).
-  \item \emph{Circuit analysis.} On every grid checkpoint, we measure each parameter group's gradient norm on a batch of 4,096 training sequences, split into bursty and non-bursty, and mean-ablate the attention read from the context and from the query itself.
-  \item \emph{Freeze interventions.} One group's learning rate is set to zero from a chosen step $t_f$ ($\eta_g(t) = 0$ for $t \ge t_f$), compared with an unfrozen run of the same seed: four conditions, seeds 0--1 (8 runs).
-\end{enumerate}
-The sweep, grid and freeze experiments each change only the learning rates, with everything else held fixed.
 
 %======================================================================
 \section{Results}

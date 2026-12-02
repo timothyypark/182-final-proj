@@ -1,0 +1,12 @@
+sgd_lr0.001_s1 --opt sgd --lr 0.001 --p_bursty 0.5 --seed 1 --data_seed 1
+adamw_lr0.0001_s1 --opt adamw --lr 0.0001 --p_bursty 0.5 --seed 1 --data_seed 1
+muon_lr0.001_s1 --opt muon --lr 0.001 --p_bursty 0.5 --seed 1 --data_seed 1
+sgd_lr0.03_s1 --opt sgd --lr 0.03 --p_bursty 0.5 --seed 1 --data_seed 1
+adamw_lr0.003_s1 --opt adamw --lr 0.003 --p_bursty 0.5 --seed 1 --data_seed 1
+muon_lr0.03_s1 --opt muon --lr 0.03 --p_bursty 0.5 --seed 1 --data_seed 1
+sgd_lr0.001_s2 --opt sgd --lr 0.001 --p_bursty 0.5 --seed 2 --data_seed 2
+adamw_lr0.0001_s2 --opt adamw --lr 0.0001 --p_bursty 0.5 --seed 2 --data_seed 2
+muon_lr0.001_s2 --opt muon --lr 0.001 --p_bursty 0.5 --seed 2 --data_seed 2
+sgd_lr0.03_s2 --opt sgd --lr 0.03 --p_bursty 0.5 --seed 2 --data_seed 2
+adamw_lr0.003_s2 --opt adamw --lr 0.003 --p_bursty 0.5 --seed 2 --data_seed 2
+muon_lr0.03_s2 --opt muon --lr 0.03 --p_bursty 0.5 --seed 2 --data_seed 2

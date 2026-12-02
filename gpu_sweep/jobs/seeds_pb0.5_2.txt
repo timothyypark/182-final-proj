@@ -1,0 +1,2 @@
+sgd_lr0.01_s1 --opt sgd --lr 0.01 --p_bursty 0.5 --seed 1 --data_seed 1
+muon_lr0.003_s2 --opt muon --lr 0.003 --p_bursty 0.5 --seed 2 --data_seed 2

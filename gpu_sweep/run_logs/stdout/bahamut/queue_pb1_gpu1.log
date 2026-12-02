@@ -1,0 +1,5 @@
+12:49:47 start adamw_lr1e-4
+12:49:47 start sgd_lr1e0
+12:49:47 start muon_lr3e-3
+12:49:47 start sgd_lr3e-2
+13:54:47 queue jobs/pb1_gpu1.txt finished

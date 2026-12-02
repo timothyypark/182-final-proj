@@ -1,0 +1,8 @@
+00:25:46 start pb1.0_adamw_lr1e-3
+00:25:46 start pb1.0_adamw_lr3e-4
+00:25:46 start pb1.0_sgd_lr1e-2
+00:25:46 start pb1.0_sgd_lr3e-3
+00:25:46 start pb1.0_muon_lr3e-3
+00:25:46 start pb1.0_muon_lr1e-3
+00:25:46 start pb0.5_adamw_lr1e-3
+08:42:14 queue jobs/long_tiamat.txt finished

@@ -1,0 +1,4 @@
+muon_lr1e-2 --opt muon --lr 1e-2 --p_bursty 1.0
+sgd_lr1e-1 --opt sgd --lr 1e-1 --p_bursty 1.0
+adamw_lr3e-4 --opt adamw --lr 3e-4 --p_bursty 1.0
+muon_lr3e-2 --opt muon --lr 3e-2 --p_bursty 1.0

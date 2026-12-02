@@ -1,0 +1,5 @@
+19:08:46 start muon_lr1e-2
+19:08:46 start sgd_lr1e-1
+19:08:46 start adamw_lr3e-4
+20:14:08 start muon_lr3e-2
+20:53:52 queue jobs/pb1_tiamat.txt finished

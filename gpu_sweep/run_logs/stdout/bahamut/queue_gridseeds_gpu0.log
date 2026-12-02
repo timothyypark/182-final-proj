@@ -1,0 +1,24 @@
+16:25:46 start adamw_lr3e-05_s1
+16:25:46 start muon_lr0.0003_s1
+16:25:46 start muon_lr0.001_s1
+16:25:46 start adamw_lr0.001_s1
+16:25:46 start muon_lr0.01_s1
+16:25:46 start adamw_lr3e-05_s2
+18:06:20 start muon_lr0.0003_s2
+18:06:23 start muon_lr0.001_s2
+18:06:44 start adamw_lr0.001_s2
+18:07:26 start muon_lr0.01_s2
+19:18:20 queue jobs/gridseeds_pb1.0_gpu0.txt finished
+19:18:20 start adamw_lr3e-05_s1
+19:18:20 start muon_lr0.0003_s1
+19:18:20 start sgd_lr0.003_s1
+19:18:20 start adamw_lr0.001_s1
+19:18:20 start muon_lr0.01_s1
+19:18:20 start sgd_lr0.1_s1
+20:55:57 start adamw_lr3e-05_s2
+20:56:26 start muon_lr0.0003_s2
+20:56:27 start sgd_lr0.003_s2
+20:56:27 start adamw_lr0.001_s2
+20:56:45 start muon_lr0.01_s2
+20:57:10 start sgd_lr0.1_s2
+22:35:02 queue jobs/gridseeds_pb0.5_gpu0.txt finished

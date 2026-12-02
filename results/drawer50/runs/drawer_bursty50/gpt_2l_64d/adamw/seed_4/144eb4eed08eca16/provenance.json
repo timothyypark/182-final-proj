@@ -1,0 +1,11 @@
+{
+  "dataset_split_hash": "64608a9045009f64ebff06c6e68e211d5168e76e382b409da6a6e1488d31e122",
+  "device": "cuda",
+  "evaluation_bank_hashes": {
+    "val": "745f79d251db4556cad94b4051c590b94c2b4ef9e8ad4347df99f073a520e745"
+  },
+  "git_commit": "042bce502da90e8604a2f85a0efa446e1b3076a3",
+  "precision": "fp32",
+  "source_hash": "395c75c9bef44d53cdda26b5d71caa0ef3202988b2e74ab7d843cfc0743352d5",
+  "torch_version": "2.9.1+cu128"
+}

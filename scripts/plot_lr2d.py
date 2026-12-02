@@ -129,59 +129,85 @@ fig.tight_layout(rect=(0, 0.03, 1, 0.95))
 fig.savefig(OUT / "4_lr2d_heatmaps.png", dpi=150)
 plt.close(fig)
 
-# ---- 5: peak ICL vs LR ratio, and IWL onset vs control LR ----
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
+# ---- 5: peak ICL and IWL onset vs control LR ----
+ATT_PLOT = [1e-4, 3e-4, 1e-3]
+_offsets = {1e-4: 0.92, 3e-4: 1.0, 1e-3: 1.08}
+_markers = {1e-4: "o", 3e-4: "s", 1e-3: "^"}
+_cols = {1e-4: BLUE, 3e-4: ORANGE, 1e-3: AQUA}
+
+
+def _lr_label(v):
+    exp = int(round(np.log10(v)))
+    c = round(v / 10 ** exp)
+    return f"$10^{{{exp}}}$" if c == 1 else f"${c:g}\\times10^{{{exp}}}$"
+
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+
+# Left: peak held-out ICL vs control LR
 ax = axes[0]
 style(ax)
-markers = {1e-4: "o", 3e-4: "s", 1e-3: "^", 3e-3: "D"}
-cols = {1e-4: BLUE, 3e-4: ORANGE, 1e-3: AQUA, 3e-3: YELLOW}
-for i, a in enumerate(ATT):
-    ratio = [a / c for c in CTRL]
-    unstable = np.isclose(a, 3e-3)
-    color = MUTED if unstable else cols[a]
-    ls = "--" if unstable else "-"
-    label = f"attention LR {a:g}" + (" (unstable)" if unstable else "")
-    for j in range(len(CTRL)):
-        for v in peak_all[i][j]:
-            ax.plot(ratio[j], v, marker=markers[a], color=color, markersize=3, alpha=0.25, zorder=1)
-    valid = np.isfinite(peak[i])
-    r_valid = np.array([ratio[j] for j in range(len(CTRL)) if valid[j]])
-    m_valid = peak[i][valid]
-    lo = np.array([m - min(peak_all[i][j]) for j, m in zip(np.flatnonzero(valid), m_valid)])
-    hi = np.array([max(peak_all[i][j]) - m for j, m in zip(np.flatnonzero(valid), m_valid)])
-    ax.errorbar(r_valid, m_valid, yerr=[lo, hi], marker=markers[a], color=color, linewidth=1.5, markersize=8,
-                linestyle=ls, label=label, capsize=3, zorder=2)
+for a in ATT_PLOT:
+    i = ATT.index(a)
+    xs, ys, lo, hi = [], [], [], []
+    for j, c in enumerate(CTRL):
+        pv = peak_all[i][j]
+        if not pv:
+            continue
+        m = np.mean(pv)
+        xs.append(c * _offsets[a])
+        ys.append(m)
+        lo.append(m - min(pv))
+        hi.append(max(pv) - m)
+    ax.errorbar(xs, ys, yerr=[lo, hi], marker=_markers[a], color=_cols[a],
+                linewidth=1.5, markersize=7, capsize=2, elinewidth=1, label=_lr_label(a))
+ax.axhline(0.5, color=MUTED, linewidth=0.8, linestyle=":")
+ax.text(CTRL[0] * 0.82, 0.505, "chance", fontsize=7, color=MUTED, va="bottom")
 ax.set_xscale("log")
-ax.axhline(0.5, color=MUTED, linewidth=0.8, linestyle=(0, (1, 2)))
-ax.set_xlabel("attention LR / control LR", fontsize=9, color=INK)
+ax.set_xticks(CTRL)
+ax.set_xticklabels([_lr_label(c) for c in CTRL])
+ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+ax.set_ylim(0.45, 1.0)
+ax.set_xlabel("control LR", fontsize=9, color=INK)
 ax.set_ylabel("peak held-out ICL", fontsize=9, color=INK)
-ax.set_title("Peak ICL against the ratio of the two learning rates\n(mean; bars = min–max over seeds; dots = individual seeds)",
-             fontsize=10, color=INK, loc="left")
-ax.legend(fontsize=8, frameon=False, loc="upper left")
+ax.set_title("Lower control LR gives more ICL", fontsize=10, color=INK, loc="left")
+
+# Right: IWL onset step vs control LR
 ax = axes[1]
 style(ax)
-for i, a in enumerate(ATT):
-    unstable = np.isclose(a, 3e-3)
-    color = MUTED if unstable else cols[a]
-    ls = "--" if unstable else "-"
-    label = f"attention LR {a:g}" + (" (unstable)" if unstable else "")
-    valid = np.isfinite(iwl_on[i])
-    c_valid = np.array([CTRL[j] for j in range(len(CTRL)) if valid[j]])
-    m_valid = iwl_on[i][valid]
-    idx = np.flatnonzero(valid)
-    lo = np.array([m - np.nanmin(iwl_on_all[i][j]) for j, m in zip(idx, m_valid)])
-    hi = np.array([np.nanmax(iwl_on_all[i][j]) - m for j, m in zip(idx, m_valid)])
-    ax.errorbar(c_valid, m_valid, yerr=[lo, hi], marker=markers[a], color=color, linewidth=1.5, markersize=8,
-                linestyle=ls, label=label, capsize=3)
-ref = iwl_on[1, 2] * (3e-4 / np.array(CTRL))
-ax.plot(CTRL, ref, color=MUTED, linestyle="--", linewidth=1, label="slope -1 (onset ~ 1/control LR)")
+for a in ATT_PLOT:
+    i = ATT.index(a)
+    xs, ys, lo, hi = [], [], [], []
+    for j, c in enumerate(CTRL):
+        ov = iwl_on_all[i][j]
+        if not ov or all(np.isnan(v) for v in ov):
+            continue
+        m = np.nanmean(ov)
+        xs.append(c * _offsets[a])
+        ys.append(m)
+        lo.append(m - np.nanmin(ov))
+        hi.append(np.nanmax(ov) - m)
+    ax.errorbar(xs, ys, yerr=[lo, hi], marker=_markers[a], color=_cols[a],
+                linewidth=1.5, markersize=7, capsize=2, elinewidth=1, label=_lr_label(a))
+ref_val = iwl_on[ATT.index(3e-4), CTRL.index(3e-4)]
+ref = ref_val * (3e-4 / np.array(CTRL))
+ax.plot(CTRL, ref, color=MUTED, linestyle="--", linewidth=1)
+ax.text(CTRL[0] * 0.82, ref[0] * 0.85, r"onset $\propto$ 1/ctrl LR",
+        fontsize=7, color=MUTED, va="top")
 ax.set_xscale("log")
 ax.set_yscale("log")
+ax.set_xticks(CTRL)
+ax.set_xticklabels([_lr_label(c) for c in CTRL])
+ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 ax.set_xlabel("control LR", fontsize=9, color=INK)
 ax.set_ylabel("step when IWL-train first reaches 0.1", fontsize=9, color=INK)
-ax.set_title("IWL timing follows the control LR\n(mean; bars = min–max over seeds)", fontsize=10, color=INK, loc="left")
-ax.legend(fontsize=8, frameon=False)
-fig.tight_layout()
+ax.set_title("IWL arrives sooner at higher control LR", fontsize=10, color=INK, loc="left")
+
+# Shared legend (attention LR lines only)
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False,
+           fontsize=8, bbox_to_anchor=(0.5, 1.0), title="attention LR", title_fontsize=8)
+fig.tight_layout(rect=(0, 0, 1, 0.91))
 fig.savefig(OUT / "5_ratio_and_iwl_onset.png", dpi=150)
 plt.close(fig)
 

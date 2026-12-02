@@ -31,6 +31,7 @@ METRICS = [("icl_heldout", "restricted_accuracy", "ICL, held-out alphabets (2-wa
            ("iwl_val", "full_accuracy", "IWL, held-out drawings", None),
            ("flip_val", "memorized_accuracy", "Flip: answers memorized label", None),
            ("flip_val", "restricted_accuracy", "Flip: follows context label", 0.5)]
+PLOT_METRICS = [METRICS[0], METRICS[1], METRICS[3]]
 
 
 def curve(path, bank, key):
@@ -76,32 +77,81 @@ def main():
         fig_keys = keys
 
     def _plot_rows(plot_keys):
-        fig, axes = plt.subplots(len(plot_keys), len(METRICS), figsize=(5 * len(METRICS), 3.5 * len(plot_keys)), sharex=True)
+        ncols = len(PLOT_METRICS)
+        fig, axes = plt.subplots(len(plot_keys), ncols,
+                                 figsize=(5 * ncols, 3.5 * len(plot_keys)), sharex=True)
         axes = np.atleast_2d(axes)
-        for i, k in enumerate(plot_keys):
+
+        cond_info = []
+        for k in plot_keys:
             attn, ctrl, group, at = k
-            for j, (bank, key, title, chance) in enumerate(METRICS):
+            seeds_data = sorted(conds[k])
+            base_paths = []
+            last_steps = []
+            for seed, v in seeds_data:
+                base = os.path.join(a.baselines, f"attn{attn:g}_ctrl{ctrl:g}",
+                                    f"seed{seed}", "validation.jsonl")
+                if not os.path.exists(base):
+                    base = local_base[(attn, ctrl, seed)]
+                base_paths.append(base)
+                xf, _ = curve(v, PLOT_METRICS[0][0], PLOT_METRICS[0][1])
+                xb, _ = curve(base, PLOT_METRICS[0][0], PLOT_METRICS[0][1])
+                last_steps.extend([xf[-1], xb[-1]])
+            cond_info.append((seeds_data, base_paths, min(last_steps)))
+
+        global_trunc = max(ci[2] for ci in cond_info)
+
+        for i, (k, (seeds_data, base_paths, trunc)) in enumerate(
+                zip(plot_keys, cond_info)):
+            attn, ctrl, group, at = k
+            for j, (bank, key, title, chance) in enumerate(PLOT_METRICS):
                 ax = axes[i, j]
-                for n, (seed, v) in enumerate(sorted(conds[k])):
-                    base = os.path.join(a.baselines, f"attn{attn:g}_ctrl{ctrl:g}", f"seed{seed}", "validation.jsonl")
-                    if not os.path.exists(base):
-                        base = local_base[(attn, ctrl, seed)]
-                    xb, yb = curve(base, bank, key); xf, yf = curve(v, bank, key)
-                    ax.plot(xb, yb, color="#9aa5b1", lw=1.6, label="baseline (no freeze)" if n == 0 else None)
-                    ax.plot(xf, yf, color="#eb6834" if group == "control" else "#2a78d6", lw=1.8,
-                            label=f"{group} frozen at {at:,}" if n == 0 else None)
+                f_arrs, b_arrs = [], []
+                common_steps = None
+
+                for (seed, v), base in zip(seeds_data, base_paths):
+                    xf, yf = curve(v, bank, key)
+                    xb, yb = curve(base, bank, key)
+                    mf, mb = xf <= trunc, xb <= trunc
+                    if common_steps is None:
+                        common_steps = xf[mf]
+                    n = len(common_steps)
+                    f_arrs.append(yf[mf][:n])
+                    b_arrs.append(yb[mb][:n])
+
+                n = min(len(common_steps),
+                        *(len(arr) for arr in f_arrs + b_arrs))
+                common_steps = common_steps[:n]
+                f_stack = np.array([arr[:n] for arr in f_arrs])
+                b_stack = np.array([arr[:n] for arr in b_arrs])
+
+                ax.fill_between(common_steps, b_stack.min(0), b_stack.max(0),
+                                color="#9aa5b1", alpha=0.15)
+                ax.plot(common_steps, b_stack.mean(0), color="#9aa5b1", lw=1.6,
+                        label="baseline (no freeze)" if j == 0 else None)
+
+                fc = "#eb6834" if group == "control" else "#2a78d6"
+                ax.fill_between(common_steps, f_stack.min(0), f_stack.max(0),
+                                color=fc, alpha=0.15)
+                ax.plot(common_steps, f_stack.mean(0), color=fc, lw=1.8,
+                        label=f"{group} frozen at {at:,}" if j == 0 else None)
+
                 ax.axvline(at, color="#444", lw=0.8, ls=(0, (2, 2)))
                 if chance:
                     ax.axhline(chance, color="#444", ls=(0, (1, 1.5)), lw=1)
-                ax.set_xscale("log"); ax.set_xlim(900, 7e5); ax.set_ylim(-0.02, 1.02)
+                ax.set_xscale("log")
+                ax.set_xlim(900, global_trunc * 1.1)
+                ax.set_ylim(-0.02, 1.02)
                 ax.set_title(f"attn {attn:g} · ctrl {ctrl:g} · {title}")
                 if i == len(plot_keys) - 1:
-                    ax.set_xlabel("training step (log)")
+                    ax.set_xlabel("training step (log scale)")
                 if j == 0:
                     ax.legend(loc="upper left", fontsize=8.5)
-        fig.suptitle("Causal test: freezing one parameter group mid-training (each line is one seed; baseline = same seed, no freeze)",
+        fig.suptitle("Causal test: freezing one parameter group mid-training\n"
+                     "(mean over 5 seeds, shaded = min–max; "
+                     "curves end at the last step all seeds reached)",
                      x=0.01, ha="left", fontsize=14, color=INK)
-        fig.tight_layout(rect=(0, 0, 1, 0.96))
+        fig.tight_layout(rect=(0, 0, 1, 0.94))
         return fig
 
     fig = _plot_rows(fig_keys)

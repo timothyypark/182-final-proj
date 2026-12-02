@@ -26,20 +26,21 @@ uv run python scripts/plot_task_figure.py --out "$P/fig0_task.png"
 echo "--- Optimizer study figure ---"
 uv run python results/singh_aug8/plot_icl_iwl.py
 
-echo "--- Copying to paper/figs ---"
-cp "$R/figs/1_icl_iwl_by_lr_log.png"       "$P/fig1.png"
-cp "$R/figs/5_ratio_and_iwl_onset.png"      "$P/fig4.png"
-cp "$R/figs/8_attention_weight_norms.png"    "$P/fig5.png"
-cp "$R/figs/C5_rescue_mechanism.png"         "$P/fig6.png"
-cp "$R/figs/C6_race_summary.png"             "$P/fig7.png"
-cp "$R/figs/C1_ablations_attention_sweep.png" "$P/fig8.png"
-cp results/singh_aug8/figs/4_icl_vs_iwl_bursty50.png "$P/fig_optim.png"
+echo "--- Grid figures, training loss, freeze summary and timing ---"
+uv run python scripts/plot_grid_curves.py "$R"
+uv run python scripts/plot_grid_heatmap.py "$R"
 uv run python scripts/plot_loss.py "$R"
-cp "$R/figs/A_training_loss.png"             "$P/fig_loss.png"
 uv run python scripts/plot_freeze.py --runs results/drawer50/freeze_runs --baselines results/drawer50/runs --out "$R/figs" --conditions original
-cp "$R/figs/C7_freeze_interventions.png"     "$P/fig9.png"
 uv run python scripts/plot_freeze_timing.py --freeze results/drawer50/freeze_runs --baselines results/drawer50/runs --circuit "$R/circuit/attn0.0001_ctrl0.0003" --out "$R/figs"
-cp "$R/figs/C9_freeze_timing.png"            "$P/fig_freeze_timing.png"
+
+echo "--- Copying the figures the paper uses to paper/figs ---"
+cp "$R/figs/1_icl_iwl_by_lr_log.png"          "$P/fig1.png"               # Figure 2: attention-LR sweep
+cp "$R/figs/grid_curves.png"                  "$P/fig_grid_curves.png"    # Figure 3: LR grid curves
+cp "$R/figs/C9_freeze_timing.png"             "$P/fig_freeze_timing.png"  # Figure 4: freeze timing
+cp "$R/figs/grid_heatmap.png"                 "$P/fig_grid.png"           # Appendix: grid heatmap
+cp results/singh_aug8/figs/4_icl_vs_iwl_bursty50.png "$P/fig_optim.png"   # Appendix: optimizer study
+cp "$R/figs/A_training_loss.png"              "$P/fig_loss.png"           # Appendix: training loss
+cp "$R/figs/C1_ablations_attention_sweep.png" "$P/fig8.png"               # Appendix: path ablations
 
 echo "--- Tables ---"
 uv run python scripts/make_tables.py "$R"

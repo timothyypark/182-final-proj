@@ -47,12 +47,15 @@ def _detect_gpus():
     return 0
 
 
-def _resolve_run_dir(experiment, optimizer, lr, seed, control_lr=None):
+def _resolve_run_dir(experiment, optimizer, lr, seed, control_lr=None, freeze=None):
     config = load_config(f"configs/experiments/{experiment}.yaml")
     config = merge(config, load_config(f"configs/optimizers/{optimizer}.yaml"))
     config["optimizer"]["lr"] = lr
     if control_lr is not None:
         config["optimizer"]["control"]["lr"] = control_lr
+    if freeze is not None:
+        # Must match singh-train --freeze-group/--freeze-at-step so the run dir hash agrees.
+        config["training"]["freeze"] = {"group": freeze["group"], "at_step": int(freeze["at_step"])}
     config["seeds"]["initialization"] = config["seeds"]["data"] = seed
     config = validate(config)
     return run_directory(config), config["training"]["max_steps"]
@@ -130,18 +133,24 @@ def _build_final_jobs(selection_path, seeds=(0, 1, 2)):
 
 
 def _build_file_jobs(jobs_file):
-    """Explicit job list, launched in file order: [{experiment, optimizer, lr, seed, control_lr?}, ...]."""
+    """Explicit job list, launched in file order:
+    [{experiment, optimizer, lr, seed, control_lr?, freeze?: {group, at_step}}, ...]."""
     jobs = []
     for spec in json.loads(Path(jobs_file).read_text()):
         if spec["experiment"] not in EXPERIMENTS + EXTRA_EXPERIMENTS or spec["optimizer"] not in OPTIMIZERS:
             sys.exit(f"ERROR: bad job spec {spec}")
         control_lr = float(spec["control_lr"]) if "control_lr" in spec else None
+        freeze = spec.get("freeze")
+        if freeze is not None and freeze.get("group") not in ("control", "treatment"):
+            sys.exit(f"ERROR: bad freeze group in {spec}")
         run_dir, max_steps = _resolve_run_dir(spec["experiment"], spec["optimizer"], float(spec["lr"]),
-                                               int(spec["seed"]), control_lr=control_lr)
+                                               int(spec["seed"]), control_lr=control_lr, freeze=freeze)
         job = dict(experiment=spec["experiment"], optimizer=spec["optimizer"], lr=float(spec["lr"]),
                    seed=int(spec["seed"]), run_dir=run_dir, max_steps=max_steps)
         if control_lr is not None:
             job["control_lr"] = control_lr
+        if freeze is not None:
+            job["freeze"] = {"group": freeze["group"], "at_step": int(freeze["at_step"])}
         jobs.append(job)
     return jobs
 
@@ -166,6 +175,8 @@ def _job_command(job, action):
     ]
     if "control_lr" in job:
         cmd += ["--control-lr", str(job["control_lr"])]
+    if "freeze" in job:
+        cmd += ["--freeze-group", job["freeze"]["group"], "--freeze-at-step", str(job["freeze"]["at_step"])]
     return cmd
 
 
@@ -173,6 +184,8 @@ def _job_label(job):
     label = f"{job['experiment']}_{job['optimizer']}_lr{job['lr']}_s{job['seed']}"
     if "control_lr" in job:
         label += f"_clr{job['control_lr']}"
+    if "freeze" in job:
+        label += f"_freeze-{job['freeze']['group']}@{job['freeze']['at_step']}"
     return label
 
 

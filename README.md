@@ -31,7 +31,165 @@ This study asks why learning rate changes in-context learning (ICL) versus in-we
 
 ## Reproducing the results
 
-See **[REPRODUCE.md](REPRODUCE.md)** for the full reproduction guide: setup, data preparation, training commands for every experiment, circuit analysis, and a table mapping each paper figure and table to its generating script.
+We set out to compare optimizers (AdamW, SGD+momentum, Muon) across learning rates; the optimizer mattered little and the learning rate mattered a lot, so the main study separates the attention and control learning rates.
+
+### Quick start: regenerate all paper figures from committed data
+
+```bash
+bash scripts/setup.sh                   # install deps + download Omniglot (CPU)
+bash scripts/make_paper_figs.sh         # all figures and tables from committed results
+ls paper/figs/                          # output PNGs
+```
+
+No GPU required. This uses the metric logs and circuit data already in `results/`.
+
+### Full reproduction from scratch
+
+See [REPRODUCE.md](REPRODUCE.md) for additional detail (figure-by-figure map, per-experiment notes, the `gpu_sweep/` pipeline).
+
+#### 1. Install
+
+Requires Python 3.11–3.13 and [uv](https://docs.astral.sh/uv/). All commands run from the repository root.
+
+**CPU (plotting, dry-runs, tests):**
+
+```bash
+bash scripts/setup.sh
+```
+
+**GPU (training):** on any CUDA machine (driver 525+ for CUDA 12.x; check with `nvidia-smi`), run `setup.sh` first, then:
+
+```bash
+bash scripts/setup_gpu.sh
+export UV_NO_SYNC=1        # or pass --no-sync to every uv run
+```
+
+`setup_gpu.sh` replaces CPU PyTorch with the CUDA 12.8 build. A plain `uv run` (without `--no-sync`) re-syncs to the lockfile and silently reinstalls the CPU-only wheel, so always set `UV_NO_SYNC=1` or use `uv run --no-sync` after this step.
+
+#### 2. Data
+
+`setup.sh` handles everything that runs on CPU:
+
+- Downloads and checksum-validates the two official Omniglot archives.
+- Builds `data/omniglot/images.npy` (1,623 x 20 images at 105x105, lossless uint8).
+- Creates deterministic split manifests and immutable evaluation banks for every experiment config.
+
+**Feature extraction (GPU):** training uses frozen ResNet18 features (512-d per image). After step 1:
+
+```bash
+uv run --no-sync python -m icl_dynamics.cli extract-features --device cuda
+```
+
+This writes `data/omniglot/features.npy` (~530 MB). Features are computed once and reused by all runs.
+
+**Provenance check:** verify your data matches the paper's by inspecting any `results/drawer50/runs/**/provenance.json`:
+- `dataset_split_hash` starts with `64608a90`
+- `evaluation_bank_hashes.val` starts with `745f79d2`
+
+For the optimizer study (`results/singh_aug8/runs/**/provenance.json`): split hash `8cdfa90e`, val bank hash `8e5f7249`.
+
+#### 3. Train
+
+All training requires a GPU and `UV_NO_SYNC=1` (or `uv run --no-sync`).
+
+**Batch launch** uses the job launcher, which distributes runs across GPUs:
+
+```bash
+uv run --no-sync python -m icl_dynamics.cli singh-launch jobs \
+    --jobs-file <file> --gpus N --jobs-per-gpu K
+```
+
+Set `--gpus` to the number of CUDA GPUs available and `--jobs-per-gpu` to control concurrency (default 6). Add `--dry-run` to preview the plan without training.
+
+The launcher skips completed runs and resumes partial ones from the latest checkpoint automatically.
+
+**Experiment job files:**
+
+| Experiment (paper section) | Job file | Runs |
+|---|---|---|
+| Optimizer study, 2-layer (Sec. 4.1) | `configs/singh_final_jobs.json` | 53 |
+| Optimizer study, 4-layer (Sec. 4.1) | `configs/singh4l_jobs.json` | 18 |
+| 4-layer SGD LR variants (Sec. 4.1) | `configs/singh4l_sgd_lr_jobs.json` | 30 |
+| Attention-LR sweep (Sec. 4.2) | `configs/drawer50_adamw_jobs.json` | 18 |
+| Attention LR x control LR grid (Sec. 4.2) | `configs/drawer50_lr2d_jobs.json` | 32 |
+| Freeze interventions (Sec. 4.4) | `configs/drawer50_freeze_jobs.json` | 26 |
+| Follow-up seeds + freeze timing | `configs/drawer50_seeds_freeze_jobs.json` | 24 |
+
+Each run trains for 625,000 steps. In our runs, one job took roughly 65–75 minutes on an L4 GPU at ~160 steps/s with multiple runs sharing each GPU.
+
+**Single run** (useful for debugging or custom configurations):
+
+```bash
+uv run --no-sync python -m icl_dynamics.cli singh-train \
+    --config configs/experiments/drawer_bursty50.yaml \
+    --optimizer adamw --lr 0.0001 --control-lr 0.0003 --seed 0
+```
+
+Add `--freeze-group control --freeze-at-step 6250` for a freeze intervention.
+
+#### 4. Results layout
+
+Training output lands under `runs/` mirroring the experiment config and hyperparameters (e.g. `runs/drawer_bursty50/gpt_2l_64d/adamw/...`). The committed metric logs used in the paper live in `results/`:
+
+| Directory | Contents |
+|---|---|
+| `results/drawer50/runs/` | Metric logs for the LR sweep and grid (Sections 4–5) |
+| `results/drawer50/freeze_runs/` | Metric logs for the 26 freeze-intervention runs |
+| `results/drawer50/circuit/` | Circuit analysis output (grid) |
+| `results/drawer50/circuit_freeze/` | Circuit analysis output (freeze runs) |
+| `results/singh_aug8/runs/` | Metric logs for the 2-layer optimizer study |
+| `results/singh4l/` | Metric logs for the 4-layer optimizer study |
+
+**Pointing plot scripts at your own runs:** each plot script accepts a results root as its first argument (or via `--runs`/`--baselines`). To use your own training output, arrange it into the same layout as the committed `results/` directories, or symlink your `runs/` output into place. Specifically:
+
+```bash
+# LR sweep and grid plots
+uv run python scripts/plot_drawer50.py <your-results-dir>
+uv run python scripts/plot_lr2d.py <your-results-dir>
+uv run python scripts/plot_loss.py <your-results-dir>
+uv run python scripts/make_tables.py <your-results-dir>
+
+# Circuit analysis plots
+uv run python scripts/plot_circuit.py <your-circuit-dir> --out <output-dir>
+
+# Freeze intervention plots
+uv run python scripts/plot_freeze.py \
+    --runs <your-freeze-runs-dir> --baselines <your-baseline-runs-dir> --out <output-dir>
+
+# Optimizer study (reads from results/singh_aug8/ by default)
+uv run python results/singh_aug8/plot_icl_iwl.py
+```
+
+The `plot_drawer50.py`, `plot_lr2d.py`, `plot_loss.py`, and `make_tables.py` scripts expect a directory containing `runs/` with `validation.jsonl` files in the standard run layout. `plot_circuit.py` expects the `circuit.jsonl` output from `circuit_analysis.py`. `plot_freeze.py` expects flat run directories under `--runs` with freeze configs, and baseline runs under `--baselines`.
+
+#### 5. Regenerate figures from committed data
+
+```bash
+bash scripts/make_paper_figs.sh
+```
+
+This runs every plot script on the committed `results/` data, copies output PNGs to `paper/figs/` with the names the LaTeX source expects, and prints the tables. No GPU needed.
+
+#### 6. Circuit analysis and model weights
+
+The attention-LR x control-LR grid checkpoints (32 models, 40 checkpoints each, safetensors format) are on Hugging Face: <https://huggingface.co/Bnobvey/icl-lr-race-omniglot>.
+
+Download the weights, then run the analysis (requires Omniglot data and features from steps 1–2):
+
+```bash
+uv run python scripts/circuit_analysis.py <path-to-hf-weights> \
+    --out results/drawer50/circuit
+```
+
+For freeze-run circuits, first export freeze weights from your training output, then run analysis with `--allow-partial`:
+
+```bash
+python scripts/export_freeze_weights.py runs/drawer_bursty50 exports/freeze_weights
+uv run python scripts/circuit_analysis.py exports/freeze_weights \
+    --out results/drawer50/circuit_freeze --allow-partial
+```
+
+The committed circuit data in `results/drawer50/circuit/` and `results/drawer50/circuit_freeze/` can be used directly without re-running the analysis.
 
 ## Install and prepare
 

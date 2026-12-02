@@ -27,7 +27,7 @@ Bowman Novey \And Maitree Meher \And Timothy Park \And Maithreya Gowda \\
 \maketitle
 
 \begin{abstract}
-A transformer trained on a few-shot classification task can solve the task at test using its context (ICL) or using its weights (IWL). We originally set out to compare how optimizer choice affects this task but found that the learning rate causes much more variability than the optimizer. First, we vary the overall learning rate. Next, we dive deeper, separating the learning rate for the attention matrices and the remaining (“control”) parameters. We find that ICL only appears in a window of attention learning rates. The lower edge of this window is set by the ratio of the two learning rates: ICL needs an attention learning rate about three times the control learning rate, because otherwise the control parameters memorize the task before the attention circuit can form. In one setting each, freezing the control parameters early creates ICL even at a low attention learning rate, and freezing them at the ICL peak stops it from fading.\footnote{Code, results and reproduction instructions: \url{https://github.com/timothyypark/182-final-proj} (see \texttt{REPRODUCE.md}).}
+A transformer trained on a few-shot classification task can solve the task at test using its context (ICL) or using its weights (IWL). We originally set out to compare how optimizer choice affects this task but found that the learning rate causes much more variability than the optimizer. First, we vary the overall learning rate. Next, we dive deeper, separating the learning rate for the attention matrices and the remaining (“control”) parameters. We find that ICL only appears in a window of attention learning rates. The lower edge of this window is set by the ratio of the two learning rates: ICL needs an attention learning rate about three times the control learning rate, because otherwise the control parameters memorize the task before the attention circuit can form. In one setting each, freezing the control parameters early creates ICL even at a low attention learning rate, and freezing them at the ICL peak stops it from fading.
 \end{abstract}
 
 %======================================================================
@@ -103,8 +103,6 @@ where $\hat m_g, \hat v_g$ are the bias-corrected first and second moments of th
   \item \emph{Freeze interventions.} One group's learning rate is set to zero from a chosen step $t_f$ ($\eta_g(t) = 0$ for $t \ge t_f$), compared with an unfrozen run of the same seed: four conditions, seeds 0--1 (8 runs).
 \end{enumerate}
 The sweep, grid and freeze experiments each change only the learning rates, with everything else held fixed.
-
-\paragraph{Released code and weights.} Code, training logs for every run, and step-by-step reproduction instructions (\texttt{REPRODUCE.md}): \url{https://github.com/timothyypark/182-final-proj}. The 32 grid models, with 40 checkpoints each, are at \url{https://huggingface.co/Bnobvey/icl-lr-race-omniglot}.
 
 %======================================================================
 \section{Results}
@@ -234,6 +232,8 @@ We set out to compare optimizers and found that the learning rate mattered much 
 \end{itemize}
 
 \paragraph{Use of large language models.} Large language models (LLMs) were used to help with this research, including writing and analysing code, and to help with writing this report. The authors are responsible for all content.
+
+\paragraph{Code and data.} Code, training logs for every run, and instructions to reproduce every figure and table (in the repository README): \url{https://github.com/timothyypark/182-final-proj}. The 32 grid models, with 40 checkpoints each, are at \url{https://huggingface.co/Bnobvey/icl-lr-race-omniglot}.
 
 {\small
 \bibliography{refs}

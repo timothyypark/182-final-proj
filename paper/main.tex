@@ -191,10 +191,9 @@ Fourth, the IWL curves are almost the same for every attention LR from $3\times1
 
 The upper edge of the window has a different cause. At attention LR $3\times10^{-3}$ and above, ICL is weak at every control LR (Figure~\ref{fig:grid}), IWL itself becomes slow and noisy, and by step 40,000 the attention weight norm has grown from 20 to about 99, against 32 at $10^{-3}$. Because the upper edge looks like the attention instability seen at high learning rates \citep{wortsman2023proxies} rather than a race between ICL and IWL, we decided to look at the lower edge for the rest of the paper.
 
+\needspace{0.5\textheight}
 \subsection{The control learning rate decides the race}
 \label{sec:ratio}
-
-The sweep left one question open. It changed only the attention LR, so it could not tell why ICL fails at a low attention LR: either attention is too slow to build the circuit, or the control parameters memorize the task first. To separate the two, we varied both learning rates in a grid. If attention were simply too slow, a lower control LR should not help; if the control parameters win the race by memorizing first, slowing them should help. The grid shows the second (Figure~\ref{fig:grid}; peak values in Appendix Figure~\ref{fig:heat}). At attention LR $10^{-4}$, ICL is absent at control LR $3\times10^{-4}$ (0.52) but reaches 0.83 at $3\times10^{-5}$, with four of five seeds above 0.85, and lowering the control LR helps at every attention LR up to $10^{-3}$. At the same time, the control LR sets when IWL arrives. IWL on training drawings reaches 0.1 roughly in proportion to $1/\lrc$, from about 106,000 steps at $3\times10^{-5}$ to 6,250 at $10^{-3}$, and almost independently of the attention LR: down each column of Figure~\ref{fig:grid} the IWL curves are nearly the same (onset steps in Appendix Figure~\ref{fig:heat}). A lower control LR therefore gives the attention circuit more time before memorization takes over.
 
 \begin{figure}[H]
 \centering
@@ -203,12 +202,13 @@ The sweep left one question open. It changed only the attention LR, so it could 
 \label{fig:grid}
 \end{figure}
 
+The sweep left one question open. It changed only the attention LR, so it could not tell why ICL fails at a low attention LR: either attention is too slow to build the circuit, or the control parameters memorize the task first. To separate the two, we varied both learning rates in a grid. If attention were simply too slow, a lower control LR should not help; if the control parameters win the race by memorizing first, slowing them should help. The grid shows the second (Figure~\ref{fig:grid}; peak values in Appendix Figure~\ref{fig:heat}). At attention LR $10^{-4}$, ICL is absent at control LR $3\times10^{-4}$ (0.52) but reaches 0.83 at $3\times10^{-5}$, with four of five seeds above 0.85, and lowering the control LR helps at every attention LR up to $10^{-3}$. At the same time, the control LR sets when IWL arrives. IWL on training drawings reaches 0.1 roughly in proportion to $1/\lrc$, from about 106,000 steps at $3\times10^{-5}$ to 6,250 at $10^{-3}$, and almost independently of the attention LR: down each column of Figure~\ref{fig:grid} the IWL curves are nearly the same (onset steps in Appendix Figure~\ref{fig:heat}). A lower control LR therefore gives the attention circuit more time before memorization takes over.
+
 What decides the outcome is the two learning rates together: roughly, how fast the control parameters learn compared with the attention parameters. In terms of their ratio, ICL never appears when the attention LR is a third of the control LR or less (0 of 15 runs), it appears in 13 of 15 runs when the attention LR is about three times the control LR, and in all 15 runs at ratios of 10 or more. In between, at equal learning rates, the outcome depends on the seed and on the learning rate itself: 8 of 10 runs reach ICL above 0.7 at $10^{-4}$ and $3\times10^{-4}$, but none of 5 at $10^{-3}$. The ratio is a useful guide, then, but not a sharp threshold, and the seed matters most near the boundary.
 
+\needspace{0.35\textheight}
 \subsection{Freezing the control parameters}
 \label{sec:mechanism}
-
-The grid shows that the control LR decides the outcome, but not how. That left two questions: what happens to the attention circuit when the control parameters memorize, and whether they actually cause the window to close. We answered the first by measuring gradients on saved checkpoints, and the second by freezing each group.
 
 \begin{figure}[H]
 \centering
@@ -216,6 +216,8 @@ The grid shows that the control LR decides the outcome, but not how. That left t
 \caption{Freezing the control parameters at different steps (attention LR $10^{-4}$, control LR $3\times10^{-4}$; log-scale steps). Left: held-out ICL at the end of training against the freeze step; small dots are seeds, large dots their mean, the dashed line the unfrozen baseline (seeds 2--4 at 6,250 and 50,000 steps are shown at their last evaluation, about step 435,000). Right: bursty training accuracy and the attention gradient on bursty sequences in the unfrozen runs (seeds 0--1), with the freeze steps marked. Dotted line: bursty training accuracy passes 0.9.}
 \label{fig:freezetiming}
 \end{figure}
+
+The grid shows that the control LR decides the outcome, but not how. That left two questions: what happens to the attention circuit when the control parameters memorize, and whether they actually cause the window to close. We answered the first by measuring gradients on saved checkpoints, and the second by freezing each group.
 
 If the two strategies race, the training signal that builds ICL should shrink once memorization has solved the bursty sequences, since after that there is little loss left to reduce by reading the context. This is what we see. At attention LR $10^{-4}$, the attention gradient on bursty sequences rises while bursty training accuracy climbs, peaks around the time the sequences are solved, and then falls (Figure~\ref{fig:freezetiming}, right). From its peak to its lowest later value it falls by about 3 times at control LR $3\times10^{-5}$ and 8--30 times at higher control LRs, and a higher control LR solves the bursty sequences sooner: training accuracy passes 0.9 at about 13,000--16,000 steps at $10^{-3}$, against 63,000 at $3\times10^{-5}$.
 

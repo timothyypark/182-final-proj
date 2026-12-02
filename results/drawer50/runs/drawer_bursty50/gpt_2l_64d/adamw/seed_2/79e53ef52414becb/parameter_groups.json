@@ -1,0 +1,154 @@
+[
+  {
+    "group": "control",
+    "name": "feature_proj.weight",
+    "shape": [
+      64,
+      512
+    ]
+  },
+  {
+    "group": "control",
+    "name": "feature_proj.bias",
+    "shape": [
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "label_embedding.weight",
+    "shape": [
+      7712,
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "transformer.position_embedding.weight",
+    "shape": [
+      64,
+      32
+    ]
+  },
+  {
+    "group": "control",
+    "name": "transformer.blocks.0.norm.weight",
+    "shape": [
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "transformer.blocks.0.norm.bias",
+    "shape": [
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.0.attention.q.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.0.attention.k.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.0.attention.v.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.0.attention.o.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "transformer.blocks.1.norm.weight",
+    "shape": [
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "transformer.blocks.1.norm.bias",
+    "shape": [
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.1.attention.q.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.1.attention.k.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.1.attention.v.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "treatment",
+    "name": "transformer.blocks.1.attention.o.weight",
+    "shape": [
+      64,
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "transformer.final_norm.weight",
+    "shape": [
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "transformer.final_norm.bias",
+    "shape": [
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "head.weight",
+    "shape": [
+      7712,
+      64
+    ]
+  },
+  {
+    "group": "control",
+    "name": "head.bias",
+    "shape": [
+      7712
+    ]
+  }
+]

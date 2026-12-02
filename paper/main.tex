@@ -178,7 +178,7 @@ Third, ICL onset is ``fast or never''. In the runs that learn ICL it peaks by ab
 
 Fourth, the IWL curves are almost the same for every attention LR from $3\times10^{-5}$ to $10^{-3}$: IWL on training drawings rises along the same path and ends near 0.93, and IWL on held-out drawings levels off near 0.35. The attention LR decides whether ICL appears, but not when memorization happens. Section~\ref{sec:ratio} shows that the control LR sets that.
 
-The upper edge of the window has a different cause. At attention LR $3\times10^{-3}$ and above, ICL is weak at every control LR (Figure~\ref{fig:grid}), IWL itself becomes slow and noisy, and by step 40,000 the attention weight norm has grown from 20 to about 99, against 32 at $10^{-3}$. This looks like the attention instability seen at high learning rates \citep{wortsman2023proxies} rather than a race, so we set it aside. The rest of the paper is about the lower edge.
+The upper edge of the window has a different cause. At attention LR $3\times10^{-3}$ and above, ICL is weak at every control LR (Figure~\ref{fig:grid}), IWL itself becomes slow and noisy, and by step 40,000 the attention weight norm has grown from 20 to about 99, against 32 at $10^{-3}$. Because the upper edge looks like the attention instability seen at high learning rates \citep{wortsman2023proxies} rather than a race between ICL and IWL, we decided to look at the lower edge for the rest of the paper.
 
 \begin{figure}[t]
 \centering

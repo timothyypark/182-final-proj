@@ -155,7 +155,14 @@ The sweep, grid and freeze experiments each change only the learning rates, with
 \subsection{The optimizer matters less than the learning rate}
 \label{sec:optimizer}
 
-All three optimizers reproduce the known pattern: ICL peaks early and then fades (Appendix Figure~\ref{fig:optim}). At each optimizer's best learning rate, AdamW and Muon give about the same ICL (peak 0.93 and 0.94 at 50\% burstiness, 0.96 and 0.97 at 100\%, mean of 3 seeds), and the same holds at 4 layers; SGD is less reliable across seeds (0.69 at 50\% burstiness, with seeds ranging from 0.51 to 0.93). Within each optimizer, though, the learning rate moves peak ICL from chance to above 0.9, and a higher learning rate makes ICL peak earlier: for AdamW at 100\% burstiness, at about 28,000 steps at $10^{-3}$ against 131,000 at $10^{-4}$. The optimizers mostly differ in which learning rate works, not in whether ICL can appear. This is why the rest of the paper fixes the optimizer to AdamW and studies the learning rate directly.
+All three optimizers reproduce the known pattern: ICL peaks early and then fades (Figure~\ref{fig:optim}). At each optimizer's best learning rate, AdamW and Muon give about the same ICL (peak 0.93 and 0.94 at 50\% burstiness, 0.96 and 0.97 at 100\%, mean of 3 seeds), and the same holds at 4 layers; SGD is less reliable across seeds (0.69 at 50\% burstiness, with seeds ranging from 0.51 to 0.93). Within each optimizer, though, the learning rate moves peak ICL from chance to above 0.9, and a higher learning rate makes ICL peak earlier: for AdamW at 100\% burstiness, at about 28,000 steps at $10^{-3}$ against 131,000 at $10^{-4}$. The optimizers mostly differ in which learning rate works, not in whether ICL can appear. This is why the rest of the paper fixes the optimizer to AdamW and studies the learning rate directly.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_optim.png}
+\caption{Optimizer study at 50\% burstiness: held-out ICL, IWL and CIWL over training (log-scale step axis) for each optimizer (rows) at three learning rates (columns): the one with the highest peak ICL, a middle one, and a low one. Lines: mean of 3 seeds; bands: min--max. The optimizers give similar curves, while across each row ICL weakens and then disappears as the learning rate falls.}
+\label{fig:optim}
+\end{figure}
 
 \subsection{A closer look at the learning-rate sweep}
 \label{sec:window}
@@ -257,13 +264,6 @@ We set out to compare optimizers and found that the learning rate mattered much 
 \includegraphics[width=\linewidth]{figs/fig_loss.png}
 \caption{Training loss (top) and held-out ICL and IWL accuracy (bottom) for three grid runs, seeds 0 and 1 (one line each; log-scale step axis). The loss curves of the run that learns ICL (left) and the run that never does (middle) are nearly identical, and in all three runs the loss keeps falling while ICL fades. Dotted line: ICL chance.}
 \label{fig:loss}
-\end{figure}
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\linewidth]{figs/fig_optim.png}
-\caption{Optimizer study at 50\% burstiness: held-out ICL, IWL and CIWL over training (log-scale step axis) for each optimizer (rows) at three learning rates (columns): the one with the highest peak ICL, a middle one, and a low one. Lines: mean of 3 seeds; bands: min--max. The optimizers give similar curves, while across each row ICL weakens and then disappears as the learning rate falls.}
-\label{fig:optim}
 \end{figure}
 
 \begin{figure}[h]

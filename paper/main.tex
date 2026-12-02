@@ -92,7 +92,7 @@ where $\hat m_g, \hat v_g$ are the bias-corrected first and second moments of th
 
 \paragraph{Training.} AdamW (betas 0.9 and 0.999, no weight decay) at a constant learning rate, with no warmup or clipping; batch size 32; 625,000 steps (20M sequences). Appendix Table~\ref{tab:hparams} lists each setting and why it was chosen.
 
-\paragraph{Evaluation.} Every 3,125 steps, each run is scored on fixed banks of 5,000 episodes. \emph{ICL} is measured on held-out alphabets, with the two context labels reassigned to 0 and 1 in each episode, so only the context can give the answer. \emph{IWL} is measured on training characters whose class is absent from the context, over all 7,712 labels, on both training and held-out drawings. ICL takes the argmax over the two context labels (as in \citealp{chan2022data,singh2025coopetition}), so 0.5 is chance. We also track CIWL and Flip episodes \citep{singh2025coopetition}; all evaluations are defined in Appendix Table~\ref{tab:evals}.
+\paragraph{Evaluation.} Every 3,125 steps, each run is scored on fixed banks of 5,000 episodes. \emph{ICL} is measured on held-out alphabets, with the two context labels reassigned to 0 and 1 in each episode, so only the context can give the answer. \emph{IWL} is measured on training characters whose class is absent from the context, over all 7,712 labels, on both training and held-out drawings. ICL takes the argmax over the two context labels (as in \citealp{chan2022data,singh2025coopetition}), so 0.5 is chance. We also track CIWL and Flip episodes \citep{singh2025coopetition}; all evaluations are defined in Appendix Table~\ref{tab:evals}. We report accuracy on these held-out sets rather than loss. The training loss falls smoothly throughout training, even while ICL rises and fades, and it looks almost the same in runs that do and do not learn ICL (Appendix Figure~\ref{fig:loss}), so it does not show which strategy the model uses. Held-out loss was not logged.
 
 \paragraph{Experiments.}
 \begin{enumerate}
@@ -307,6 +307,13 @@ SGD + momentum ($10^{-2}$) & 0.946 [0.913--0.963] & 0.619 [0.531--0.694] & 0.692
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_loss.png}
+\caption{Training loss (top) and held-out ICL and IWL accuracy (bottom) for three grid runs, seeds 0 and 1 (one line each; log-scale step axis). The loss curves of the run that learns ICL (left) and the run that never does (middle) are nearly identical, and in all three runs the loss keeps falling while ICL fades. Dotted line: ICL chance.}
+\label{fig:loss}
+\end{figure}
 
 \begin{figure}[h]
 \centering

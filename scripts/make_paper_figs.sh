@@ -34,6 +34,8 @@ cp "$R/figs/C5_rescue_mechanism.png"         "$P/fig6.png"
 cp "$R/figs/C6_race_summary.png"             "$P/fig7.png"
 cp "$R/figs/C1_ablations_attention_sweep.png" "$P/fig8.png"
 cp results/singh_aug8/figs/4_icl_vs_iwl_bursty50.png "$P/fig_optim.png"
+uv run python scripts/plot_loss.py "$R"
+cp "$R/figs/A_training_loss.png"             "$P/fig_loss.png"
 uv run python scripts/plot_freeze.py --runs results/drawer50/freeze_runs --baselines results/drawer50/runs --out "$R/figs"
 cp "$R/figs/C7_freeze_interventions.png"     "$P/fig9.png"
 

@@ -247,6 +247,7 @@ uv run python results/singh_aug8/plot_icl_iwl.py
 |---|---|---|---|---|
 | Figure 1 (task) | `fig:task` | `scripts/plot_task_figure.py` | `data/omniglot/images.npy`, `index.json` | `fig0_task.png` |
 | Figure 2 (optimizer study) | `fig:optim` | `results/singh_aug8/plot_icl_iwl.py` | `results/singh_aug8/runs/` | `fig_optim.png` (from `results/singh_aug8/figs/4_icl_vs_iwl_bursty50.png`) |
+| Appendix figure (training loss) | `fig:loss` | `scripts/plot_loss.py` | `results/drawer50/runs/` (`train.jsonl`, `validation.jsonl`) | `fig_loss.png` (from `results/drawer50/figs/A_training_loss.png`) |
 | Figure 3 (ratio and IWL onset) | `fig:ratio` | `scripts/plot_lr2d.py` | `results/drawer50/runs/` | `fig4.png` (from `5_ratio_and_iwl_onset.png`) |
 | Figure 4 (rescue mechanism) | `fig:rescue` | `scripts/plot_circuit.py` | `results/drawer50/circuit/` | `fig6.png` (from `C5_rescue_mechanism.png`) |
 | Figure 5 (freeze interventions) | `fig:freeze` | `scripts/plot_freeze.py` | `results/drawer50/freeze_runs/`, `results/drawer50/runs/` (baselines) | `fig9.png` (from `C7_freeze_interventions.png`) |

@@ -133,7 +133,7 @@ Training output lands under `runs/` mirroring the experiment config and hyperpar
 
 | Directory | Contents |
 |---|---|
-| `results/drawer50/runs/` | Metric logs for the LR sweep and grid (Sections 4–5) |
+| `results/drawer50/runs/` | Metric logs for the LR sweep and grid (Section 4.2) |
 | `results/drawer50/freeze_runs/` | Metric logs for the 26 freeze-intervention runs |
 | `results/drawer50/circuit/` | Circuit analysis output (grid) |
 | `results/drawer50/circuit_freeze/` | Circuit analysis output (freeze runs) |

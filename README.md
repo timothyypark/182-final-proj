@@ -29,6 +29,10 @@ This study asks why learning rate changes in-context learning (ICL) versus in-we
 - **How to run:** `docs/singh-runbook.md`. Use `--config configs/experiments/drawer_bursty50.yaml` when preparing data and building banks, and the job lists above with `singh-launch jobs`.
 - **Earlier optimizer study:** `docs/singh-results.md`.
 
+## Reproducing the results
+
+See **[REPRODUCE.md](REPRODUCE.md)** for the full reproduction guide: setup, data preparation, training commands for every experiment, circuit analysis, and a table mapping each paper figure and table to its generating script.
+
 ## Install and prepare
 
 Requires Python 3.11–3.13 and `uv`. Run commands from the repository root:
@@ -43,7 +47,7 @@ uv run --frozen pytest -q
 
 Setup installs the locked dependencies, checksum-validates both original Omniglot archives, builds a lossless uint8 image array, and generates deterministic split manifests and immutable evaluation banks. It can be rerun without replacing existing compatible data. The CPU build of PyTorch 2.9.1 includes native `torch.optim.Muon`. There are no services, API keys, or accounts to configure. Network destinations are PyPI, Python package files, the PyTorch CPU index, and `raw.githubusercontent.com`.
 
-The CPU dependency index is intentional for this environment. A GPU machine needs a compatible CUDA PyTorch installation/index and separate runtime verification before full experiments; CUDA and FP16 have not been verified here. CPU FP32 and BF16 are supported. The package uses relative data/run paths, so invoke the CLI from the repository root.
+The CPU dependency index is intentional for this environment. For GPU training, run `bash scripts/setup_gpu.sh` after setup.sh to install CUDA PyTorch. **After that, always use `uv run --no-sync` (or `export UV_NO_SYNC=1`); a plain `uv run` re-syncs to the lockfile and silently reinstalls CPU-only torch.** CPU FP32 and BF16 are supported. The package uses relative data/run paths, so invoke the CLI from the repository root.
 
 ## Configuration and scientific scope
 

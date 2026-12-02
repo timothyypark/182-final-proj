@@ -1,6 +1,6 @@
 """Freeze interventions vs their unfrozen baselines.
 
-    python scripts/plot_freeze.py --runs runs/drawer_bursty50 --baselines hf_weights --out results/drawer50/figs
+    python scripts/plot_freeze.py --runs results/drawer50/freeze_runs --baselines results/drawer50/runs --out results/drawer50/figs
 
 Finds every run under --runs whose config has training.freeze, pairs it with the baseline run (no freeze) with the
 same attention LR, control LR and seed, taken from --baselines (Hugging Face release, seeds 0 and 1) or, failing that,
@@ -45,8 +45,14 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     conds = defaultdict(list)  # (attn, ctrl, group, at) -> [(seed, validation path)]
     local_base = {}  # (attn, ctrl, seed) -> validation path of an unfrozen local run
-    for cfg_path in glob.glob(os.path.join(a.runs, "**", "config.json"), recursive=True):
+    # --baselines may be the HF layout (attn*/seed*/validation.jsonl) or a runs dir (…/config.json); scan both.
+    cfg_paths = glob.glob(os.path.join(a.runs, "**", "config.json"), recursive=True)
+    cfg_paths += [p for p in glob.glob(os.path.join(a.baselines, "**", "config.json"), recursive=True)
+                  if p not in cfg_paths]
+    for cfg_path in cfg_paths:
         cfg = json.load(open(cfg_path))
+        if "training" not in cfg:
+            continue  # HF config.json files describe the model, not a run
         fz = cfg["training"].get("freeze")
         v = os.path.join(os.path.dirname(cfg_path), "validation.jsonl")
         if not fz:

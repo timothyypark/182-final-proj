@@ -1,0 +1,264 @@
+[
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 2
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 3
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 4
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 0,
+    "freeze": {
+      "group": "control",
+      "at_step": 50000
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 1,
+    "freeze": {
+      "group": "control",
+      "at_step": 50000
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 2,
+    "freeze": {
+      "group": "control",
+      "at_step": 50000
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 3,
+    "freeze": {
+      "group": "control",
+      "at_step": 50000
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 4,
+    "freeze": {
+      "group": "control",
+      "at_step": 50000
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 0,
+    "freeze": {
+      "group": "control",
+      "at_step": 6250
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 1,
+    "freeze": {
+      "group": "control",
+      "at_step": 6250
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 2,
+    "freeze": {
+      "group": "control",
+      "at_step": 6250
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 3,
+    "freeze": {
+      "group": "control",
+      "at_step": 6250
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.0001,
+    "control_lr": 0.0003,
+    "seed": 4,
+    "freeze": {
+      "group": "control",
+      "at_step": 6250
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 2
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 3
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 4
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 0,
+    "freeze": {
+      "group": "control",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 1,
+    "freeze": {
+      "group": "control",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 2,
+    "freeze": {
+      "group": "control",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 3,
+    "freeze": {
+      "group": "control",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 4,
+    "freeze": {
+      "group": "control",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 0,
+    "freeze": {
+      "group": "treatment",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 1,
+    "freeze": {
+      "group": "treatment",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 2,
+    "freeze": {
+      "group": "treatment",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 3,
+    "freeze": {
+      "group": "treatment",
+      "at_step": 12500
+    }
+  },
+  {
+    "experiment": "drawer_bursty50",
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "control_lr": 0.0003,
+    "seed": 4,
+    "freeze": {
+      "group": "treatment",
+      "at_step": 12500
+    }
+  }
+]

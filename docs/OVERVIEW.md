@@ -130,6 +130,11 @@ See `docs/related-work.md`.
 - **Weights:** Hugging Face (above). Full checkpoints with optimizer state exist only on the GCP VM `icl-l4x8`
   (project `agrosbio`, zone `asia-northeast3-b`), under `~/182-final-proj/runs/`.
 
+## Reproducing the results
+
+See **[../REPRODUCE.md](../REPRODUCE.md)** for setup, training commands, circuit analysis, and
+a mapping from every paper figure and table to the script that generates it.
+
 ## Practical notes
 
 - **VM availability:** the 8×L4 VM often can't start because GPUs in the zone run out ("STOCKOUT"). Retrying every few

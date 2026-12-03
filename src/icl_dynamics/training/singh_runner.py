@@ -3,6 +3,7 @@
 import copy
 import fcntl
 import json
+import re
 import math
 import random
 import subprocess
@@ -31,6 +32,60 @@ class SinghDivergedError(Exception):
         self.step = step
         self.run_dir = run_dir
         super().__init__(f"Training diverged at step {step} in {run_dir}")
+
+
+FREEZE_SUBGROUPS = ("ctl_proj", "ctl_labelemb", "ctl_head", "ctl_normpos", "ctl_tables")
+ALL_FREEZE_GROUPS = ("control", "treatment") + FREEZE_SUBGROUPS
+
+_SUBGROUP_PATTERNS = {
+    "ctl_proj": [re.compile(r"^feature_proj\.")],
+    "ctl_labelemb": [re.compile(r"^label_embedding\.")],
+    "ctl_head": [re.compile(r"^head\.")],
+    "ctl_normpos": [
+        re.compile(r"^transformer\.blocks\.\d+\.norm\."),
+        re.compile(r"^transformer\.final_norm\."),
+        re.compile(r"^transformer\.position_embedding\."),
+    ],
+    "ctl_tables": [
+        re.compile(r"^label_embedding\."),
+        re.compile(r"^head\."),
+    ],
+}
+
+
+def _param_matches_subgroup(name, subgroup):
+    return any(p.search(name) for p in _SUBGROUP_PATTERNS[subgroup])
+
+
+def _setup_subgroup_freeze(bundle, model, subgroup):
+    """Split the control optimizer so params matching *subgroup* are in their own param_groups.
+
+    Returns the list of param_group dicts that should be frozen (lr set to 0).
+    The optimizer keeps the same hyperparameters for every group; only the lr of the
+    frozen groups will be zeroed later in the training loop.
+    """
+    control_opt = bundle.optimizers[1]
+    name_map = {id(p): n for n, p in model.named_parameters()}
+
+    frozen_params = []
+    unfrozen_params = []
+    for pg in control_opt.param_groups:
+        for p in pg["params"]:
+            pname = name_map[id(p)]
+            if _param_matches_subgroup(pname, subgroup):
+                frozen_params.append(p)
+            else:
+                unfrozen_params.append(p)
+
+    if not frozen_params:
+        raise ValueError(f"No control params matched subgroup {subgroup!r}")
+
+    template = {k: v for k, v in control_opt.param_groups[0].items() if k != "params"}
+    control_opt.param_groups.clear()
+    control_opt.add_param_group({"params": unfrozen_params, **template})
+    frozen_group = {"params": frozen_params, **template}
+    control_opt.add_param_group(frozen_group)
+    return [frozen_group]
 
 
 def _log_checkpoint_schedule():
@@ -111,6 +166,12 @@ def _singh_train(config, data, features_tensor, singh_bank, bank_hash, directory
     t = config["training"]
     n_labels = data.n_labels
     model, bundle = singh_initialize(config, n_labels, device)
+    # Subgroup freezes split the control optimizer's param_groups; do it before any resume load so the
+    # saved optimizer state (two control groups) matches the optimizer it is loaded into.
+    freeze = t.get("freeze")
+    subgroup_frozen = None
+    if freeze and freeze["group"] not in ("control", "treatment"):
+        subgroup_frozen = _setup_subgroup_freeze(bundle, model, freeze["group"])
 
     train_exemplar_ids = data.drawer_exemplars["train"] if data.drawer_exemplars else None
     sampler = SinghSampler(features_tensor, data.classes["train"], data.labels, data.T, device, train_exemplar_ids)
@@ -204,16 +265,22 @@ def _singh_train(config, data, features_tensor, singh_bank, bank_hash, directory
     accum_count = 0
 
     # Optional causal intervention: freeze one parameter group from a given step on, by setting its LR to 0.
-    # training.freeze = {"group": "control" | "treatment", "at_step": N}. Re-applied every step so resume is safe.
-    freeze = t.get("freeze")
-    freeze_opt = None
+    # training.freeze = {"group": "control" | "treatment" | "ctl_*", "at_step": N}. Re-applied every step so resume is safe.
+    freeze_groups = None  # list of param_group dicts whose lr should be zeroed
     if freeze:
-        freeze_opt = bundle.optimizers[0 if freeze["group"] == "treatment" else 1]
+        fg = freeze["group"]
+        if fg in ("control", "treatment"):
+            opt = bundle.optimizers[0 if fg == "treatment" else 1]
+            freeze_groups = opt.param_groups
+        else:
+            # load_state_dict replaces param_group dicts, so look the frozen group up again by position.
+            freeze_groups = [bundle.optimizers[1].param_groups[-1]]
+            assert set(map(id, freeze_groups[0]["params"])) == set(map(id, subgroup_frozen[0]["params"]))
 
     while step < max_steps:
         model.train()
-        if freeze_opt is not None and step >= freeze["at_step"]:
-            for group in freeze_opt.param_groups:
+        if freeze_groups is not None and step >= freeze["at_step"]:
+            for group in freeze_groups:
                 group["lr"] = 0.0
         bundle.zero_grad()
         features, ctx_labels, targets = sampler.sample_batch(batch_size, t["p_bursty"], gen)

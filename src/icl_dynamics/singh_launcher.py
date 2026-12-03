@@ -141,7 +141,9 @@ def _build_file_jobs(jobs_file):
             sys.exit(f"ERROR: bad job spec {spec}")
         control_lr = float(spec["control_lr"]) if "control_lr" in spec else None
         freeze = spec.get("freeze")
-        if freeze is not None and freeze.get("group") not in ("control", "treatment"):
+        _VALID_FREEZE_GROUPS = ("control", "treatment",
+                                "ctl_proj", "ctl_labelemb", "ctl_head", "ctl_normpos", "ctl_tables")
+        if freeze is not None and freeze.get("group") not in _VALID_FREEZE_GROUPS:
             sys.exit(f"ERROR: bad freeze group in {spec}")
         run_dir, max_steps = _resolve_run_dir(spec["experiment"], spec["optimizer"], float(spec["lr"]),
                                                int(spec["seed"]), control_lr=control_lr, freeze=freeze)

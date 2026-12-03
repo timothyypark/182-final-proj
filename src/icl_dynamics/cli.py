@@ -348,7 +348,10 @@ def main(argv=None):
     p.add_argument("--lr", type=float)
     p.add_argument("--control-lr", type=float, default=None)
     p.add_argument("--device", default=None)
-    p.add_argument("--freeze-group", choices=["control", "treatment"], default=None,
+    p.add_argument("--freeze-group",
+                   choices=["control", "treatment",
+                            "ctl_proj", "ctl_labelemb", "ctl_head", "ctl_normpos", "ctl_tables"],
+                   default=None,
                    help="freeze this parameter group (LR -> 0) from --freeze-at-step on")
     p.add_argument("--freeze-at-step", type=int, default=None)
 

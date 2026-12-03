@@ -450,6 +450,35 @@ class TestSinghResume:
                 msg=f"Mismatch in {key}",
             )
 
+    def test_resume_exact_subgroup_freeze(self, aug_data, singh_config, tmp_path):
+        from icl_dynamics.training.singh_runner import singh_train
+        from icl_dynamics.training.checkpoints import load_checkpoint
+
+        self._make_tiny_features(singh_config["dataset"]["root"])
+        make_singh_bank(aug_data, "val", singh_config["seeds"]["evaluation"], singh_config["evaluation"]["episodes"])
+
+        cfg = copy.deepcopy(singh_config)
+        cfg["training"]["max_steps"] = 20
+        cfg["training"]["log_every"] = 5
+        cfg["training"]["eval_every_sequences"] = 0
+        cfg["training"]["freeze"] = {"group": "ctl_tables", "at_step": 5}
+
+        continuous = singh_train(cfg, run_dir=tmp_path / "continuous")
+        partial_cfg = copy.deepcopy(cfg)
+        partial_cfg["training"]["max_steps"] = 10
+        interrupted = singh_train(partial_cfg, run_dir=tmp_path / "interrupted")
+        ckpt_path = sorted((interrupted / "checkpoints").glob("step_*.pt"))[-1]
+        resumed = singh_train(copy.deepcopy(cfg), resume=ckpt_path, run_dir=interrupted)
+
+        s_cont = load_checkpoint(continuous / "checkpoints" / "step_000020.pt")
+        s_res = load_checkpoint(sorted((resumed / "checkpoints").glob("step_*.pt"))[-1])
+        for key in s_cont["model_state"]:
+            torch.testing.assert_close(s_cont["model_state"][key], s_res["model_state"][key],
+                                       rtol=0, atol=0, msg=f"Mismatch in {key}")
+        s_ckpt = load_checkpoint(ckpt_path)
+        for key in ("label_embedding.weight", "head.weight", "head.bias"):
+            torch.testing.assert_close(s_ckpt["model_state"][key], s_res["model_state"][key], rtol=0, atol=0)
+
     def test_max_steps_extension(self, aug_data, singh_config, tmp_path):
         from icl_dynamics.training.singh_runner import singh_train
         from icl_dynamics.training.checkpoints import load_checkpoint

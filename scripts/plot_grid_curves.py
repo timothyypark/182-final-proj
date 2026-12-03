@@ -2,8 +2,8 @@
 
 Usage: python scripts/plot_grid_curves.py [results/drawer50]
 Writes figs/grid_curves.png under the results directory.
-Rows: attention LR (high at top). Columns: control LR. Thick line: mean over seeds at the
-steps every seed reached; thin lines: individual seeds.
+Rows: attention LR (high at top). Columns: control LR. Line: mean over seeds at the
+steps every seed reached; band: min-max over seeds.
 """
 
 import glob
@@ -56,11 +56,10 @@ for i, a in enumerate(ATT):
         rs = runs.get((a, c), [])
         common = sorted(set.intersection(*[set(r) for r in rs])) if rs else []
         for ev, k, label, colour, ls in SERIES:
-            for r in rs:
-                st = sorted(r)
-                ax.plot(st, [r[s][ev][k] for s in st], color=colour, lw=0.6, alpha=0.35, ls=ls)
             if common:
-                ax.plot(common, [np.mean([r[s][ev][k] for r in rs]) for s in common], color=colour, lw=1.8,
+                stack = np.array([[r[s][ev][k] for s in common] for r in rs])
+                ax.fill_between(common, stack.min(0), stack.max(0), color=colour, alpha=0.15, lw=0)
+                ax.plot(common, stack.mean(0), color=colour, lw=1.8,
                         ls=ls, label=label if (i, j) == (0, 0) else None)
         ax.axhline(0.5, color=MUTED, lw=0.8, ls=(0, (1, 2)))
         ax.set_xscale("log")
@@ -82,7 +81,7 @@ for i, a in enumerate(ATT):
         if i == 3:
             ax.set_xlabel("training step (log scale)", fontsize=9, color=INK)
 fig.legend(loc="upper center", ncol=3, frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, 1.0))
-fig.text(0.01, 0.005, "Thick lines: mean over seeds; thin lines: individual seeds. Shaded panels: attention LR equal "
+fig.text(0.01, 0.005, "Lines: mean over seeds; bands: min-max over seeds. Shaded panels: attention LR equal "
          "to control LR. Dotted: ICL chance (0.5). ICL is scored over the two context labels, IWL over all 7,712 labels.",
          fontsize=8.5, color=MUTED)
 fig.tight_layout(rect=(0, 0.02, 1, 0.97))

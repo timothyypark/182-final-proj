@@ -81,12 +81,11 @@ def panel_grid(series, title, fname, chance=True, scale="linear"):
             curves = [r[(e, k)] for r in runs[lr]]
             if scale == "log":  # step 0 has no place on a log axis
                 curves = [(st[st > 0], v[st > 0]) for st, v in curves]
-            for steps, v in curves:
-                ax.plot(steps, v, color=color, linestyle=ls, linewidth=0.7, alpha=0.3)
             min_len = min(len(v) for _, v in curves)
             steps = curves[0][0][-min_len:]
-            mean = np.mean([v[-min_len:] for _, v in curves], axis=0)
-            ax.plot(steps, mean, color=color, linestyle=ls, linewidth=2, label=label)
+            stack = np.array([v[-min_len:] for _, v in curves])
+            ax.fill_between(steps, stack.min(0), stack.max(0), color=color, alpha=0.15, linewidth=0)
+            ax.plot(steps, stack.mean(0), color=color, linestyle=ls, linewidth=2, label=label)
         set_x(ax, scale)
         ax.set_ylim(0, 1.02)
         ax.set_title(f"AdamW LR {lr:g}", fontsize=10, color=INK, loc="left")
@@ -98,7 +97,7 @@ def panel_grid(series, title, fname, chance=True, scale="linear"):
     fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, fontsize=9,
                bbox_to_anchor=(0.5, 0.955))
     fig.suptitle(title, fontsize=12, color=INK, x=0.01, ha="left")
-    fig.text(0.01, 0.005, "Thick = mean, thin = individual seeds. ICL/CIWL/Flip scored over the "
+    fig.text(0.01, 0.005, "Line = mean over seeds, band = min-max. ICL/CIWL/Flip scored over the "
              "2 context labels (chance 0.5, dotted); IWL over all 7,712 labels (chance ~0).",
              fontsize=8, color=MUTED)
     fig.tight_layout(rect=(0, 0.02, 1, 0.92))

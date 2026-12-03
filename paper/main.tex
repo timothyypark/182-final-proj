@@ -177,7 +177,7 @@ Since the learning rate moved ICL far more than the optimizer did, we next swept
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth]{figs/fig1.png}
-\caption{ICL and IWL over training for six attention learning rates, with the control LR fixed at $3\times10^{-4}$ (log-scale step axis). ICL is scored over the two context labels (chance 0.5), IWL over all 7,712 labels. Thick lines: mean over seeds (5 at $3\times10^{-4}$ and $10^{-3}$, 3 otherwise); thin lines: individual seeds; dotted line: ICL chance.}
+\caption{ICL and IWL over training for six attention learning rates, with the control LR fixed at $3\times10^{-4}$ (log-scale step axis). ICL is scored over the two context labels (chance 0.5), IWL over all 7,712 labels. Lines: mean over seeds (5 at $3\times10^{-4}$ and $10^{-3}$, 3 otherwise); shaded bands: min--max over seeds; dotted line: ICL chance.}
 \label{fig:sweep}
 \end{figure}
 
@@ -198,7 +198,7 @@ The upper edge of the window has a different cause. At attention LR $3\times10^{
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{figs/fig_grid_curves.png}
-\caption{ICL and IWL over training for every combination of attention LR (rows) and control LR (columns), log-scale step axis. Thick lines: mean over seeds (5 per panel); thin lines: individual seeds. Shaded panels have equal learning rates. Moving left along a row (lower control LR) brings ICL in and delays IWL; within a column, IWL follows nearly the same curve for every attention LR up to $10^{-3}$. Peak ICL and IWL onset for each panel are summarized in Appendix Figure~\ref{fig:heat}.}
+\caption{ICL and IWL over training for every combination of attention LR (rows) and control LR (columns), log-scale step axis. Lines: mean over 5 seeds; light bands: min--max over seeds. Grey panels have equal learning rates. Moving left along a row (lower control LR) brings ICL in and delays IWL; within a column, IWL follows nearly the same curve for every attention LR up to $10^{-3}$. Peak ICL and IWL onset for each panel are summarized in Appendix Figure~\ref{fig:heat}.}
 \label{fig:grid}
 \end{figure}
 
@@ -213,7 +213,7 @@ What decides the outcome is the two learning rates together: roughly, how fast t
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.86\linewidth]{figs/fig_freeze_timing.png}
-\caption{Freezing the control parameters at different steps (attention LR $10^{-4}$, control LR $3\times10^{-4}$; log-scale steps). Left: held-out ICL at the end of training against the freeze step; small dots are seeds, large dots their mean, the dashed line the unfrozen baseline (seeds 2--4 at 6,250 and 50,000 steps are shown at their last evaluation, about step 435,000). Right: bursty training accuracy and the attention gradient on bursty sequences in the unfrozen runs (seeds 0--1), with the freeze steps marked. Dotted line: bursty training accuracy passes 0.9.}
+\caption{Freezing the control parameters at different steps (attention LR $10^{-4}$, control LR $3\times10^{-4}$; log-scale steps). Left: held-out ICL at the end of training against the freeze step; dots are the mean over seeds and the band the min--max, the dashed line the unfrozen baseline (seeds 2--4 at 6,250 and 50,000 steps are shown at their last evaluation, about step 435,000). Right: bursty training accuracy and the attention gradient on bursty sequences in the unfrozen runs (mean of seeds 0--1, band min--max), with the freeze steps marked. Dotted line: bursty training accuracy passes 0.9.}
 \label{fig:freezetiming}
 \end{figure}
 
@@ -265,7 +265,7 @@ We set out to compare optimizers and found that the learning rate mattered much 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figs/fig_loss.png}
-\caption{Training loss (top) and held-out ICL and IWL accuracy (bottom) for three grid runs, seeds 0 and 1 (one line each; log-scale step axis). The loss curves of the run that learns ICL (left) and the run that never does (middle) are nearly identical, and in all three runs the loss keeps falling while ICL fades. Dotted line: ICL chance.}
+\caption{Training loss (top) and held-out ICL and IWL accuracy (bottom) for three grid runs, mean of seeds 0 and 1 with a min--max band (log-scale step axis). The loss curves of the run that learns ICL (left) and the run that never does (middle) are nearly identical, and in all three runs the loss keeps falling while ICL fades. Dotted line: ICL chance.}
 \label{fig:loss}
 \end{figure}
 

@@ -16,6 +16,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "results/drawer50")
 OUT = ROOT / "figs"
@@ -55,18 +56,22 @@ def style(ax):
 fig, axes = plt.subplots(2, len(RUNS), figsize=(13, 6.2), sharex=True)
 for j, (attn, ctrl, title) in enumerate(RUNS):
     top, bot = axes[0, j], axes[1, j]
-    for i, seed in enumerate(SEEDS):
+    tr_runs, va_runs = [], []
+    for seed in SEEDS:
         d = find(attn, ctrl, seed)
-        tr = [json.loads(line) for line in open(d / "train.jsonl")]
-        va = [json.loads(line) for line in open(d / "validation.jsonl")]
-        lab = i == 0 and j == 0
-        top.plot([r["step"] for r in tr], [r["loss"] for r in tr], color=LOSS, lw=1.2, alpha=0.8,
-                 label="training loss" if lab else None)
-        steps = [r["step"] for r in va]
-        bot.plot(steps, [r["metrics"]["icl_heldout"]["restricted_accuracy"] for r in va], color=ICL, lw=1.6,
-                 label="ICL, held-out alphabets" if lab else None)
-        bot.plot(steps, [r["metrics"]["iwl_train"]["full_accuracy"] for r in va], color=IWL, lw=1.6,
-                 label="IWL, training drawings" if lab else None)
+        tr_runs.append({r["step"]: r["loss"] for r in map(json.loads, open(d / "train.jsonl"))})
+        va_runs.append({r["step"]: r["metrics"] for r in map(json.loads, open(d / "validation.jsonl"))})
+    lab = j == 0
+
+    def band(ax, runs, get, colour, label):
+        steps = sorted(set.intersection(*[set(r) for r in runs]))
+        stack = np.array([[get(r[s]) for s in steps] for r in runs])
+        ax.fill_between(steps, stack.min(0), stack.max(0), color=colour, alpha=0.18, lw=0)
+        ax.plot(steps, stack.mean(0), color=colour, lw=1.6, label=label if lab else None)
+
+    band(top, tr_runs, lambda v: v, LOSS, "training loss")
+    band(bot, va_runs, lambda m: m["icl_heldout"]["restricted_accuracy"], ICL, "ICL, held-out alphabets")
+    band(bot, va_runs, lambda m: m["iwl_train"]["full_accuracy"], IWL, "IWL, training drawings")
     top.set_title(title, fontsize=10, color=INK)
     bot.axhline(0.5, color=MUTED, ls=":", lw=1)
     bot.set_ylim(0, 1)
@@ -75,6 +80,7 @@ for j, (attn, ctrl, title) in enumerate(RUNS):
         style(ax)
 axes[0, 0].set_ylabel("training loss\n(cross-entropy, 7,712 labels)")
 axes[1, 0].set_ylabel("accuracy")
+fig.text(0.01, 0.005, "Lines: mean over seeds 0-1; bands: min-max.", fontsize=8.5, color=MUTED)
 fig.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.01))
 fig.tight_layout(rect=(0, 0.05, 1, 1))
 out = OUT / "A_training_loss.png"

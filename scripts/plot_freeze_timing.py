@@ -105,11 +105,12 @@ def main():
             if last_step < 600_000:
                 short_run_note = True
             icl_vals.append(icl)
-            ax1.plot(at, icl, "o", color=BLUE, markersize=4, alpha=0.35, zorder=2)
             print(f"  freeze@{at:>6,}  seed {seed}  ICL={icl:.4f}  (step {last_step:,})")
         icl_by_step[at] = icl_vals
 
     means = [np.mean(icl_by_step[at]) for at in freeze_x]
+    ax1.fill_between(freeze_x, [min(icl_by_step[at]) for at in freeze_x], [max(icl_by_step[at]) for at in freeze_x],
+                     color=BLUE, alpha=0.15, lw=0, zorder=1, label="frozen (min-max over seeds)")
     ax1.plot(freeze_x, means, "o-", color=BLUE, markersize=8, linewidth=1.8, zorder=3, label="frozen (mean)")
 
     baseline_icl = []
@@ -118,8 +119,7 @@ def main():
         baseline_icl.append(recs[-1]["metrics"]["icl_heldout"]["restricted_accuracy"])
         print(f"  unfrozen baseline  seed {seed}  ICL={baseline_icl[-1]:.4f}")
     ax1.axhline(np.mean(baseline_icl), color=MUTED, linestyle="--", linewidth=1.5, label="no freeze (mean)", zorder=1)
-    ax1.axhspan(np.mean(baseline_icl) - np.std(baseline_icl, ddof=1), np.mean(baseline_icl) + np.std(baseline_icl, ddof=1),
-                color=MUTED, alpha=0.08, zorder=0)
+    ax1.axhspan(min(baseline_icl), max(baseline_icl), color=MUTED, alpha=0.1, zorder=0)
 
     ax1.set_ylim(0.45, 1.0)
     ax1.axvline(BURSTY_CROSS_STEP, color=INK, linestyle=":", linewidth=1.4, zorder=1)
@@ -134,16 +134,16 @@ def main():
 
     # --- Right panel: bursty accuracy + attention gradnorm vs step ---
     ax2b = ax2.twinx()
+    per_seed = []
     for seed in sorted(circuit_data):
         recs = circuit_data[seed]
-        steps = np.array([r["step"] for r in recs])
-        acc = np.array([r["gradients"]["acc_bursty"] for r in recs])
-        gnorm = np.array([r["gradients"]["gradnorm_attention_bursty"] for r in recs])
-        mask = (steps > 0) & (steps <= 62_500)
-        ax2.plot(steps[mask], acc[mask], color=AQUA, linewidth=1.5, alpha=0.6,
-                 label="bursty training accuracy" if seed == 0 else None)
-        ax2b.plot(steps[mask], gnorm[mask], color=ORANGE, linewidth=1.5, alpha=0.6,
-                  label="attention grad norm (bursty)" if seed == 0 else None)
+        per_seed.append({r["step"]: r["gradients"] for r in recs if 0 < r["step"] <= 62_500})
+    steps = sorted(set.intersection(*[set(d) for d in per_seed]))
+    for ax, key, colour, label in ((ax2, "acc_bursty", AQUA, "bursty training accuracy"),
+                                   (ax2b, "gradnorm_attention_bursty", ORANGE, "attention grad norm (bursty)")):
+        stack = np.array([[d[s][key] for s in steps] for d in per_seed])
+        ax.fill_between(steps, stack.min(0), stack.max(0), color=colour, alpha=0.18, lw=0)
+        ax.plot(steps, stack.mean(0), color=colour, linewidth=1.8, label=label)
 
     for at in FREEZE_STEPS:
         ax2.axvline(at, color=MUTED, linewidth=0.7, linestyle="--", alpha=0.4)
@@ -158,7 +158,7 @@ def main():
     ax2.set_ylabel("bursty training accuracy", fontsize=10, color=AQUA)
     ax2b.set_ylabel("attention gradient norm (bursty)", fontsize=10, color=ORANGE)
     ax2.set_ylim(-0.02, 1.08)
-    ax2.set_title("Memorization of bursty sequences (seeds 0–1; dashed = freeze steps)", fontsize=11, color=INK, pad=28)
+    ax2.set_title("Memorization of bursty sequences (seeds 0–1: mean, band = min–max)", fontsize=11, color=INK, pad=28)
     ax2.tick_params(axis="y", colors=AQUA)
     ax2b.tick_params(axis="y", colors=ORANGE)
     ax2b.spines["right"].set_visible(True)

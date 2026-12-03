@@ -132,8 +132,7 @@ See `docs/related-work.md`.
 
 ## Reproducing the results
 
-See **[../REPRODUCE.md](../REPRODUCE.md)** for setup, training commands, circuit analysis, and
-a mapping from every paper figure and table to the script that generates it.
+See the [README](../README.md) for setup, training commands and figure generation.
 
 ## Practical notes
 

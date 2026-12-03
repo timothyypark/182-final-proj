@@ -45,8 +45,6 @@ No GPU required. This uses the metric logs and circuit data already in `results/
 
 ### Full reproduction from scratch
 
-See [REPRODUCE.md](REPRODUCE.md) for additional detail (figure-by-figure map, per-experiment notes, the `gpu_sweep/` pipeline).
-
 #### 1. Install
 
 Requires Python 3.11–3.13 and [uv](https://docs.astral.sh/uv/). All commands run from the repository root.

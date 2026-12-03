@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 
 R=results/drawer50
 P=paper/figs
+mkdir -p "$P"
 
 echo "--- Experiment 1 figures (attention-LR sweep) ---"
 uv run python scripts/plot_drawer50.py "$R"

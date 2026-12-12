@@ -155,11 +155,11 @@ def main():
 
     ax2.set_xscale("log")
     ax2.set_xlabel("training step (log scale)", fontsize=10, color=INK)
-    ax2.set_ylabel("bursty training accuracy", fontsize=10, color=AQUA)
+    ax2.set_ylabel("bursty training accuracy", fontsize=10, color=INK)
     ax2b.set_ylabel("attention gradient norm (bursty)", fontsize=10, color=ORANGE)
     ax2.set_ylim(-0.02, 1.08)
     ax2.set_title("Memorization of bursty sequences (seeds 0–1: mean, band = min–max)", fontsize=11, color=INK, pad=28)
-    ax2.tick_params(axis="y", colors=AQUA)
+    ax2.tick_params(axis="y", colors=INK)
     ax2b.tick_params(axis="y", colors=ORANGE)
     ax2b.spines["right"].set_visible(True)
     ax2b.spines["right"].set_color(ORANGE)

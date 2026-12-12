@@ -72,7 +72,6 @@ for i, a in enumerate(ATT):
         ax.tick_params(colors=MUTED, labelcolor=INK, labelsize=8)
         if np.isclose(a, c):  # equal learning rates
             ax.set_facecolor("#f2f1ee")
-        ax.text(0.03, 0.96, f"{len(rs)} seeds", transform=ax.transAxes, fontsize=7.5, color=MUTED, va="top")
         if i == 0:
             ax.set_title(f"control LR {tex(c)}", fontsize=10.5, color=INK)
         if j == 0:
@@ -81,10 +80,7 @@ for i, a in enumerate(ATT):
         if i == 3:
             ax.set_xlabel("training step (log scale)", fontsize=9, color=INK)
 fig.legend(loc="upper center", ncol=3, frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, 1.0))
-fig.text(0.01, 0.005, "Lines: mean over seeds; bands: min-max over seeds. Shaded panels: attention LR equal "
-         "to control LR. Dotted: ICL chance (0.5). ICL is scored over the two context labels, IWL over all 7,712 labels.",
-         fontsize=8.5, color=MUTED)
-fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+fig.tight_layout(rect=(0, 0, 1, 0.97))
 out = OUT / "grid_curves.png"
 fig.savefig(out, dpi=150)
 print(out)

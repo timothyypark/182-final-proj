@@ -83,9 +83,7 @@ def fig_c1(runs, out):
             ax.set_title(f"attn LR {cell[0]:g} · {title}")
             logx(ax); ax.set_ylim(-0.02, 1.02)
     axes[0, 0].legend(loc="upper left", fontsize=9)
-    fig.suptitle("Where each strategy lives: ablations at the query position (control LR 3e-4, mean of seeds, band = min–max)",
-                 x=0.01, ha="left", fontsize=14, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.97)); fig.savefig(f"{out}/C1_ablations_attention_sweep.png", dpi=110); plt.close(fig)
+    fig.tight_layout(); fig.savefig(f"{out}/C1_ablations_attention_sweep.png", dpi=110); plt.close(fig)
 
 
 def margin_parts(r, bank):

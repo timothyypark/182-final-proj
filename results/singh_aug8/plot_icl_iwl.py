@@ -18,7 +18,5 @@ for exp in ["singh_bursty50", "singh_bursty100"]:
             if c == 0: ax.set_ylabel("accuracy")
             if r == 2: ax.set_xlabel("training step (log)")
     axes[0, 0].legend(frameon=False, loc="upper left", fontsize=9)
-    fig.suptitle(f"ICL vs IWL vs CIWL over training · {EXP[exp]} · mean of 3 seeds, band = min–max (ICL & CIWL chance 0.5, IWL chance ≈0)",
-                 color=INK, x=.01, ha="left")
     fig.tight_layout(); fig.savefig(f"{OUT}/4_icl_vs_iwl_{exp.split('_')[1]}.png", dpi=150)
 print("ok")

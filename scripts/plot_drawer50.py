@@ -63,6 +63,12 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
+def tex(v):
+    m, e = f"{v:.0e}".split("e")
+    m, e = int(m), int(e)
+    return f"$10^{{{e}}}$" if m == 1 else f"${m}\\times10^{{{e}}}$"
+
+
 def set_x(ax, scale):
     if scale == "log":
         ax.set_xscale("log")
@@ -88,7 +94,7 @@ def panel_grid(series, title, fname, chance=True, scale="linear"):
             ax.plot(steps, stack.mean(0), color=color, linestyle=ls, linewidth=2, label=label)
         set_x(ax, scale)
         ax.set_ylim(0, 1.02)
-        ax.set_title(f"AdamW LR {lr:g}", fontsize=10, color=INK, loc="left")
+        ax.set_title(f"attention LR {tex(lr)}", fontsize=10, color=INK, loc="left")
     for ax in axes[1]:
         ax.set_xlabel("training step", fontsize=9, color=INK)
     for ax in axes[:, 0]:
@@ -96,11 +102,7 @@ def panel_grid(series, title, fname, chance=True, scale="linear"):
     handles, labels = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, fontsize=9,
                bbox_to_anchor=(0.5, 0.955))
-    fig.suptitle(title, fontsize=12, color=INK, x=0.01, ha="left")
-    fig.text(0.01, 0.005, "Line = mean over seeds, band = min-max. ICL/CIWL/Flip scored over the "
-             "2 context labels (chance 0.5, dotted); IWL over all 7,712 labels (chance ~0).",
-             fontsize=8, color=MUTED)
-    fig.tight_layout(rect=(0, 0.02, 1, 0.92))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(OUT / fname, dpi=150)
     plt.close(fig)
 

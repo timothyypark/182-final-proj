@@ -24,6 +24,9 @@ uv run python scripts/race_model.py --no-fit
 echo "--- Task figure ---"
 uv run python scripts/plot_task_figure.py --out "$P/fig0_task.png"
 
+echo "--- Model diagram ---"
+uv run python scripts/plot_model_diagram.py
+
 echo "--- Optimizer study figure ---"
 uv run python results/singh_aug8/plot_icl_iwl.py
 

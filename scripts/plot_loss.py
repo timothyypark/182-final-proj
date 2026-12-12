@@ -80,7 +80,6 @@ for j, (attn, ctrl, title) in enumerate(RUNS):
         style(ax)
 axes[0, 0].set_ylabel("training loss\n(cross-entropy, 7,712 labels)")
 axes[1, 0].set_ylabel("accuracy")
-fig.text(0.01, 0.005, "Lines: mean over seeds 0-1; bands: min-max.", fontsize=8.5, color=MUTED)
 fig.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.01))
 fig.tight_layout(rect=(0, 0.05, 1, 1))
 out = OUT / "A_training_loss.png"
